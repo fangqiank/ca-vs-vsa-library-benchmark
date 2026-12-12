@@ -1,5 +1,7 @@
 # ca-vs-vsa-library-benchmark
 
+<!-- 中文 -->
+
 Clean Architecture vs Vertical Slice — 哪种架构让 AI coding agent 更省？我们在图书馆借阅域（Book / Member / Loan）复现并检验了 Milan Jovanović 的 [`ca-vs-vsa-agent-benchmark`](https://github.com/m-jovanovic/ca-vs-vsa-agent-benchmark) 基准：同规格、同隐藏测试、同模型，用**作者原版 harness**（`bench.cs`，零修改）驱动两个对称实现，逐会话记录成本 / token / 轮数 / 时长 / 判定。
 
 ![架构图](benchmark-architecture.svg)
@@ -13,7 +15,7 @@ apps/ca/     Clean Architecture：SharedKernel / Domain / Application / Infrastr
 apps/vsa/    Vertical Slice：单项目，Features/ 下一个用例一个文件
 spec/        requirements.md（借阅上限/借期/罚金/续借规格）+ tasks/T01–T05（agent 任务票）
 acceptance/  黑盒 xUnit 验收：Baseline/ 50 测试可见，Tasks/ 隐藏任务测试
-results/     每次 run 的会话明细 + 对比报告（gitignored）
+results/     每次 run 的会话明细 + 对比报告（gitignored，仅 comparison.md 入库）
 ```
 
 ## 命令
@@ -33,8 +35,8 @@ dotnet run <author-repo>/harness/bench.cs -- run --task all --runs 5 --model hai
 |---|---|
 | **五项指标方向全部与作者一致，成本 -11.9% vs 作者 -10%、输出 token -8.3% vs 作者 -7%——幅度高度吻合** | `results/20261212-175121/comparison.md` |
 | **但归因被推翻**：删一个 `IApplicationDbContext` 接口的精简 CA（lean）比原版 CA 便宜 22%，还反超 VSA 10% —— 输的是包装仪式，不是分层范式 | `results/20261212-165902/comparison.md` |
-| **任务形状决定优势（已量化）**：VSA 成本优势随任务形状单调衰减：纯切片 T01 -26% → T02 -16% → 单点修复 T03 -6% → 跨切片报表 T04 持平 → 多规则变更 T05 CA 反超 +6% | 5 轮分任务数据 |
-| **单轮结论不可靠（已量化）**：会话成本标准差 ≈ 均值 51%；单轮的 T03 反转、T05 -24% 均被 5 轮均值证伪/翻转 | 同上 |
+| **任务形状决定优势**：VSA 成本优势从纯切片 T01 -26% → T02 -16% → 单点修复 T03 -6% → 跨切片报表 T04 持平 → 多规则变更 T05 -12% | 5 轮分任务数据 |
+| **单轮结论不可靠（已量化）**：会话成本标准差 ≈ 均值 51%；同一任务三次测量给出 -24% / +6% / -12% 三个答案 | 同上 |
 | **评分器先于结论**：5 个隐藏测试出过 3 个假阴性（JsonElement 比较、跨规则测试、整字典反序列化撞 Guid）——基准测的首先是测试作者 | git log（测试修复提交） |
 
 ## 对称性约定（两应用一致）
@@ -48,3 +50,56 @@ dotnet run <author-repo>/harness/bench.cs -- run --task all --runs 5 --model hai
 - 域从 RoomBooking 换成图书馆借阅（避免照抄，且加入"修复 seeded 缺陷""跨切片报表"两种新任务形状）
 - `apps/` 用 .NET 11 SDK、`Library-Ca`/`Library-Vsa` 两个 InMemory 库
 - harness、验收组织方式（Baseline 可见 / Tasks 隐藏、TRX 评分、workspace git 基线）与作者完全一致
+
+---
+
+<!-- English -->
+
+Clean Architecture vs Vertical Slice — which architecture is cheaper for AI coding agents? We reproduced and stress-tested Milan Jovanović's [`ca-vs-vsa-agent-benchmark`](https://github.com/m-jovanovic/ca-vs-vsa-agent-benchmark) on a library-lending domain (Book / Member / Loan): same spec, same hidden tests, same model, both implementations driven by the **author's original harness** (`bench.cs`, unmodified), recording cost / tokens / turns / duration / verdict per session.
+
+![Architecture](benchmark-architecture.svg)
+
+> GitHub renders SVG animations statically — open `benchmark-architecture.svg` in a browser for the animated flows.
+
+## Layout
+
+```
+apps/ca/     Clean Architecture: SharedKernel / Domain / Application / Infrastructure / Web.Api (5 projects)
+apps/vsa/    Vertical Slice: single project, one file per use case under Features/
+spec/        requirements.md (borrow limits / loan periods / fines / renewals) + tasks/T01–T05 (agent tickets)
+acceptance/  Black-box xUnit suite: Baseline/ 50 visible tests, Tasks/ hidden per-task tests
+results/     Per-run session details + comparison reports (gitignored; only comparison.md committed)
+```
+
+## Commands
+
+```bash
+dotnet build apps/ca/RoomBookings.slnx      # both apps must build warning-free (harness enforces it)
+dotnet test  apps/ca/RoomBookings.slnx      # visible baseline suite (same for apps/vsa)
+
+# Run the benchmark via the author's harness (5 tasks × 2 architectures × N rounds)
+dotnet run <author-repo>/harness/bench.cs -- run --task all --runs 5 --model haiku --root <this repo>
+# Free checks (no agent): --dry-run;  grade one app: -- grade --workspace <dir> --task T01
+```
+
+## Key findings (5 rounds × 5 tasks × 2 architectures = 50 sessions incl. T05 rerun, 50/50 correct)
+
+| Finding | Evidence |
+|---|---|
+| **All five metrics agree with the author's direction; cost -11.9% vs author -10%, output tokens -8.3% vs -7% — magnitudes closely match** | `results/20261212-175121/comparison.md` |
+| **But the attribution is refuted**: a lean CA (dropping just the `IApplicationDbContext` wrapper) is 22% cheaper than the original CA and 10% cheaper than VSA — the gap is implementation ceremony, not the paradigm | `results/20261212-165902/comparison.md` |
+| **Task shape decides the advantage**: VSA's cost edge fades from pure-slice T01 -26% → T02 -16% → single-fix T03 -6% → cross-slice report T04 ≈ 0 → multi-rule T05 -12% | per-task 5-round data |
+| **Single-round conclusions are unreliable (quantified)**: per-session cost SD ≈ 51% of the mean; the same task measured three times gave -24% / +6% / -12% | same |
+| **The grader comes before the conclusion**: 3 of 5 hidden tests had false negatives (JsonElement comparisons, a test breaking two rules, dictionary deserialization hitting a Guid) — a benchmark first tests its test author | git log (test-fix commits) |
+
+## Symmetry conventions (identical in both apps)
+
+- MediatR 12.5.0 CQRS (Apache-2.0; v13+ is commercially licensed — do not upgrade), errors as exceptions → RFC 9457 ProblemDetails (title = error code)
+- EF Core InMemory, no migrations, no Docker; all time via DI `TimeProvider` (swapped for a frozen `TestClock` in acceptance tests)
+- net11.0, warning-free builds; endpoint shapes / ProblemDetails titles follow the task tickets
+
+## Differences from the author's repo
+
+- Domain swapped from RoomBooking to library lending (avoiding a copy, and adding two new task shapes: "fix a seeded bug" and "cross-slice report")
+- `apps/` target .NET 11 with separate `Library-Ca` / `Library-Vsa` InMemory databases
+- Harness and acceptance organization (visible Baseline / hidden Tasks, TRX grading, workspace git baselines) are identical to the author's

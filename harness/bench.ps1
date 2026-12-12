@@ -26,6 +26,10 @@ param(
 
 $ErrorActionPreference = "Stop"
 
+# Decode native (claude) stdout as UTF-8. PS 5.1 defaults to the OEM codepage (GBK on
+# this machine); non-ASCII output then gets mis-decoded and corrupts the result JSON.
+[Console]::OutputEncoding = New-Object System.Text.UTF8Encoding($false)
+
 # arch name -> working directory for the agent, and the git paths reset/scored for that arch
 $archMap = [ordered]@{
   "CleanArch"     = @{
@@ -144,11 +148,13 @@ foreach ($arch in $archMap.Keys) {
       $row.FilesChanged = Get-ChangedFileCount $cfg.Reset
 
       $rows.Add([pscustomobject] $row)
-      # append only the new row - re-exporting $rows would duplicate every earlier row
+      # append only the new row - re-exporting $rows would duplicate every earlier row.
+      # [pscustomobject] cast is required: PS 5.1 exports an OrderedDictionary's properties otherwise.
+      $rowObj = [pscustomobject] $row
       if (Test-Path $csvPath) {
-        $row | Export-Csv -Path $csvPath -Append -NoTypeInformation -Encoding UTF8
+        $rowObj | Export-Csv -Path $csvPath -Append -NoTypeInformation -Encoding UTF8
       } else {
-        $row | Export-Csv -Path $csvPath -NoTypeInformation -Encoding UTF8
+        $rowObj | Export-Csv -Path $csvPath -NoTypeInformation -Encoding UTF8
       }
     }
   }

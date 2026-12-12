@@ -14,11 +14,12 @@ public sealed class T03CopyAvailabilityTests(AppFactory factory) : ApiTest(facto
         Guid bookId = await AddBookAsync(copies: 2);
         Guid alice = await RegisterMemberAsync();
         Guid bob = await RegisterMemberAsync();
+        Guid carol = await RegisterMemberAsync();
         await BorrowAsync(bookId, alice);
         await BorrowAsync(bookId, bob);
 
         HttpResponseMessage response = await Client.PostAsJsonAsync(
-            "loans", new { bookId, memberId = Guid.NewGuid() });
+            "loans", new { bookId, memberId = carol });
 
         await ShouldBeProblemAsync(response, HttpStatusCode.Conflict, "Loans.NoCopiesAvailable");
     }

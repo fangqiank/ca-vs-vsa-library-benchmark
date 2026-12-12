@@ -13,7 +13,7 @@ public sealed class T05LoanPeriodTests(AppFactory factory) : ApiTest(factory)
     {
         Guid bookId = await AddBookAsync();
 
-        (await ReadOkAsync<Dictionary<string, object?>>(await Client.GetAsync($"books/{bookId}")))["loanPeriodDays"]
+        (await ReadOkAsync<Dictionary<string, int>>(await Client.GetAsync($"books/{bookId}")))["loanPeriodDays"]
             .ShouldBe(14);
     }
 
@@ -24,7 +24,7 @@ public sealed class T05LoanPeriodTests(AppFactory factory) : ApiTest(factory)
             "books", new { title = Unique("Period"), author = "A", copies = 1, dailyLateFee = 0.50m, loanPeriodDays = 7 });
 
         Guid bookId = await ReadIdAsync(response);
-        (await ReadOkAsync<Dictionary<string, object?>>(await Client.GetAsync($"books/{bookId}")))["loanPeriodDays"]
+        (await ReadOkAsync<Dictionary<string, int>>(await Client.GetAsync($"books/{bookId}")))["loanPeriodDays"]
             .ShouldBe(7);
     }
 
@@ -38,7 +38,7 @@ public sealed class T05LoanPeriodTests(AppFactory factory) : ApiTest(factory)
         await ShouldBeStatusAsync(await Client.PutAsJsonAsync(
             $"books/{bookId}", new { title = Unique("Keep2"), author = "B", copies = 2, dailyLateFee = 0.50m }), HttpStatusCode.NoContent);
 
-        (await ReadOkAsync<Dictionary<string, object?>>(await Client.GetAsync($"books/{bookId}")))["loanPeriodDays"]
+        (await ReadOkAsync<Dictionary<string, int>>(await Client.GetAsync($"books/{bookId}")))["loanPeriodDays"]
             .ShouldBe(30);
     }
 
@@ -50,7 +50,7 @@ public sealed class T05LoanPeriodTests(AppFactory factory) : ApiTest(factory)
         await ShouldBeStatusAsync(await Client.PutAsJsonAsync(
             $"books/{bookId}", new { title = Unique("P"), author = "A", copies = 1, dailyLateFee = 0.50m, loanPeriodDays = 7 }), HttpStatusCode.NoContent);
 
-        (await ReadOkAsync<Dictionary<string, object?>>(await Client.GetAsync($"books/{bookId}")))["loanPeriodDays"]
+        (await ReadOkAsync<Dictionary<string, int>>(await Client.GetAsync($"books/{bookId}")))["loanPeriodDays"]
             .ShouldBe(7);
     }
 

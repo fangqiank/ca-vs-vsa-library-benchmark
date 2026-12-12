@@ -1,0 +1,203 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="860" viewBox="0 0 1280 860" font-family="Arial, 'Microsoft YaHei', sans-serif">
+  <defs>
+    <linearGradient id="caGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#7c3aed"/><stop offset="100%" stop-color="#a855f7"/>
+    </linearGradient>
+    <linearGradient id="vsaGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0d9488"/><stop offset="100%" stop-color="#42b883"/>
+    </linearGradient>
+    <linearGradient id="specGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ea580c"/><stop offset="100%" stop-color="#f97316"/>
+    </linearGradient>
+    <linearGradient id="agentGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0284c7"/><stop offset="100%" stop-color="#0ea5e9"/>
+    </linearGradient>
+    <linearGradient id="accGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#16a34a"/><stop offset="100%" stop-color="#22c55e"/>
+    </linearGradient>
+    <marker id="arrowViolet" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+      <path d="M0,0 L8,4 L0,8 z" fill="#a855f7"/>
+    </marker>
+    <marker id="arrowTeal" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+      <path d="M0,0 L8,4 L0,8 z" fill="#42b883"/>
+    </marker>
+    <marker id="arrowBlue" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+      <path d="M0,0 L8,4 L0,8 z" fill="#0ea5e9"/>
+    </marker>
+    <marker id="arrowGreen" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+      <path d="M0,0 L8,4 L0,8 z" fill="#22c55e"/>
+    </marker>
+    <marker id="arrowOrange" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+      <path d="M0,0 L8,4 L0,8 z" fill="#f97316"/>
+    </marker>
+    <style>
+      .flow-violet{stroke-dasharray:8,4;animation:dv 0.5s linear infinite}
+      .flow-teal{stroke-dasharray:8,4;animation:dt 0.5s linear infinite}
+      .flow-blue{stroke-dasharray:8,4;animation:db 0.5s linear infinite}
+      .flow-green{stroke-dasharray:8,4;animation:dg 0.5s linear infinite}
+      .flow-orange{stroke-dasharray:8,4;animation:do 0.5s linear infinite}
+      @keyframes dv{to{stroke-dashoffset:-12}}
+      @keyframes dt{to{stroke-dashoffset:-12}}
+      @keyframes db{to{stroke-dashoffset:-12}}
+      @keyframes dg{to{stroke-dashoffset:-12}}
+      @keyframes do{to{stroke-dashoffset:-12}}
+      text{fill:#1e293b}
+      .sub{fill:#475569;font-size:11px}
+    </style>
+  </defs>
+
+  <rect width="1280" height="860" fill="#ffffff"/>
+
+  <!-- Title -->
+  <text x="640" y="38" text-anchor="middle" font-size="24" font-weight="bold">图书馆借阅域 · AI Agent 基准：Clean Architecture vs Vertical Slice</text>
+  <text x="640" y="60" text-anchor="middle" font-size="14" fill="#64748b">Library-Lending Domain · CA vs VSA Agent Benchmark · .NET 11 + MediatR + EF InMemory</text>
+
+  <!-- ===== Left panel: Clean Architecture ===== -->
+  <text x="230" y="100" text-anchor="middle" font-size="16" font-weight="bold" fill="#7c3aed">Clean Architecture — apps/ca</text>
+  <text x="230" y="118" text-anchor="middle" class="sub">5 projects · RoomBookings.slnx · 接口包装 IApplicationDbContext</text>
+
+  <g transform="translate(90,132)">
+    <rect width="280" height="56" rx="10" fill="#faf5ff" stroke="#a855f7" stroke-width="2"/>
+    <rect width="280" height="26" rx="10" fill="url(#caGrad)"/>
+    <text x="140" y="18" text-anchor="middle" font-size="13" font-weight="bold" fill="#fff">SharedKernel</text>
+    <text x="140" y="44" text-anchor="middle" class="sub">AppException 层级 → RFC 9457</text>
+  </g>
+  <path d="M230 190 L230 206" stroke="#dcfce7" stroke-width="6" fill="none" stroke-linecap="round"/>
+  <path d="M230 190 L230 206" class="flow-violet" stroke="#a855f7" stroke-width="2.5" fill="none" marker-end="url(#arrowViolet)"/>
+
+  <g transform="translate(90,208)">
+    <rect width="280" height="56" rx="10" fill="#faf5ff" stroke="#a855f7" stroke-width="2"/>
+    <rect width="280" height="26" rx="10" fill="url(#caGrad)"/>
+    <text x="140" y="18" text-anchor="middle" font-size="13" font-weight="bold" fill="#fff">Domain</text>
+    <text x="140" y="44" text-anchor="middle" class="sub">Book / Member / Loan · LendingPolicy（含 seeded 缺陷）</text>
+  </g>
+  <path d="M230 266 L230 282" stroke="#dcfce7" stroke-width="6" fill="none" stroke-linecap="round"/>
+  <path d="M230 266 L230 282" class="flow-violet" stroke="#a855f7" stroke-width="2.5" fill="none" marker-end="url(#arrowViolet)"/>
+
+  <g transform="translate(90,284)">
+    <rect width="280" height="70" rx="10" fill="#faf5ff" stroke="#a855f7" stroke-width="2"/>
+    <rect width="280" height="26" rx="10" fill="url(#caGrad)"/>
+    <text x="140" y="18" text-anchor="middle" font-size="13" font-weight="bold" fill="#fff">Application (MediatR CQRS)</text>
+    <text x="140" y="45" text-anchor="middle" class="sub">11 use cases = Command/Query + Handler</text>
+    <text x="140" y="62" text-anchor="middle" class="sub">经 IApplicationDbContext 接口访问数据</text>
+  </g>
+  <path d="M230 356 L230 372" stroke="#dcfce7" stroke-width="6" fill="none" stroke-linecap="round"/>
+  <path d="M230 356 L230 372" class="flow-violet" stroke="#a855f7" stroke-width="2.5" fill="none" marker-end="url(#arrowViolet)"/>
+
+  <g transform="translate(90,374)">
+    <rect width="280" height="56" rx="10" fill="#faf5ff" stroke="#a855f7" stroke-width="2"/>
+    <rect width="280" height="26" rx="10" fill="url(#caGrad)"/>
+    <text x="140" y="18" text-anchor="middle" font-size="13" font-weight="bold" fill="#fff">Infrastructure</text>
+    <text x="140" y="44" text-anchor="middle" class="sub">LibraryDbContext (EF InMemory)</text>
+  </g>
+  <path d="M230 432 L230 448" stroke="#dcfce7" stroke-width="6" fill="none" stroke-linecap="round"/>
+  <path d="M230 432 L230 448" class="flow-violet" stroke="#a855f7" stroke-width="2.5" fill="none" marker-end="url(#arrowViolet)"/>
+
+  <g transform="translate(90,450)">
+    <rect width="280" height="56" rx="10" fill="#faf5ff" stroke="#a855f7" stroke-width="2"/>
+    <rect width="280" height="26" rx="10" fill="url(#caGrad)"/>
+    <text x="140" y="18" text-anchor="middle" font-size="13" font-weight="bold" fill="#fff">Web.Api</text>
+    <text x="140" y="44" text-anchor="middle" class="sub">Endpoints/ ×3 文件，注入 IMediator</text>
+  </g>
+
+  <!-- ===== Right panel: Vertical Slice ===== -->
+  <text x="890" y="100" text-anchor="middle" font-size="16" font-weight="bold" fill="#0d9488">Vertical Slice — apps/vsa</text>
+  <text x="890" y="118" text-anchor="middle" class="sub">单项目 · 一个用例一个文件 · 无跨层跳转</text>
+
+  <g transform="translate(720,132)">
+    <rect width="340" height="374" rx="10" fill="#f0fdf4" stroke="#42b883" stroke-width="2"/>
+    <rect width="340" height="26" rx="10" fill="url(#vsaGrad)"/>
+    <text x="170" y="18" text-anchor="middle" font-size="13" font-weight="bold" fill="#fff">Web.Api / Features/（11 个切片）</text>
+
+    <g font-size="12">
+      <rect x="16" y="40" width="308" height="30" rx="6" fill="#ffffff" stroke="#42b883" stroke-width="1"/>
+      <text x="24" y="60">Books/ ×5</text><text x="316" y="60" text-anchor="end" class="sub">Create·List·Get·Update·Deactivate</text>
+
+      <rect x="16" y="78" width="308" height="30" rx="6" fill="#ffffff" stroke="#42b883" stroke-width="1"/>
+      <text x="24" y="98">Members/ ×3</text><text x="316" y="98" text-anchor="end" class="sub">Register·Get·GetLoans</text>
+
+      <rect x="16" y="116" width="308" height="30" rx="6" fill="#ffffff" stroke="#42b883" stroke-width="1"/>
+      <text x="24" y="136">Loans/ ×3</text><text x="316" y="136" text-anchor="end" class="sub">Borrow·GetLoan·Return</text>
+
+      <rect x="16" y="162" width="308" height="90" rx="6" fill="#ffffff" stroke="#42b883" stroke-width="1"/>
+      <text x="24" y="182" font-weight="bold">每文件 = record + Handler + Map 端点</text>
+      <text x="24" y="204" class="sub">直接注入 LibraryDbContext（无接口包装）</text>
+      <text x="24" y="222" class="sub">Agent 读一个文件即得到全部上下文</text>
+      <text x="24" y="240" class="sub">Domain/ Common/ ExceptionMapping 与 CA 等价</text>
+
+      <rect x="16" y="260" width="308" height="56" rx="6" fill="#ffffff" stroke="#42b883" stroke-width="1"/>
+      <text x="24" y="280" font-weight="bold">Program.cs</text>
+      <text x="24" y="300" class="sub">MediatR 自动注册 · EF InMemory · TimeProvider</text>
+
+      <rect x="16" y="324" width="308" height="34" rx="6" fill="#ecfdf5" stroke="#42b883" stroke-width="1"/>
+      <text x="24" y="346" class="sub">实测：Agent 会话成本比未瘦身 CA 低（见 comparison.md）</text>
+    </g>
+  </g>
+
+  <!-- ===== Bottom row: spec → agent → acceptance ===== -->
+  <text x="640" y="546" text-anchor="middle" font-size="16" font-weight="bold">基准流水线（作者 harness bench.cs 驱动，两架构对称）</text>
+
+  <g transform="translate(60,570)">
+    <rect width="330" height="96" rx="10" fill="#fff7ed" stroke="#f97316" stroke-width="2"/>
+    <rect width="330" height="28" rx="10" fill="url(#specGrad)"/>
+    <text x="165" y="19" text-anchor="middle" font-size="13" font-weight="bold" fill="#fff">spec/ — 共享规格</text>
+    <text x="165" y="50" text-anchor="middle" class="sub">requirements.md：借期/上限/罚金/续借规则</text>
+    <text x="165" y="70" text-anchor="middle" class="sub">tasks/T01–T05：逐字交给 agent 的任务票</text>
+    <text x="165" y="88" text-anchor="middle" class="sub">（续借 · 会员等级 · 缺陷修复 · 报表 · 按书借期）</text>
+  </g>
+
+  <path d="M395 618 L445 618" stroke="#ffedd5" stroke-width="6" fill="none" stroke-linecap="round"/>
+  <path d="M395 618 L445 618" class="flow-orange" stroke="#f97316" stroke-width="2.5" fill="none" marker-end="url(#arrowOrange)"/>
+
+  <g transform="translate(450,570)">
+    <rect width="330" height="96" rx="10" fill="#f1f5f9" stroke="#0ea5e9" stroke-width="2"/>
+    <rect width="330" height="28" rx="10" fill="url(#agentGrad)"/>
+    <text x="165" y="19" text-anchor="middle" font-size="13" font-weight="bold" fill="#fff">bench.cs — Agent 会话</text>
+    <text x="165" y="50" text-anchor="middle" class="sub">每会话：复制 app 到临时 workspace + git 基线</text>
+    <text x="165" y="70" text-anchor="middle" class="sub">claude -p 无头执行任务票（任务测试保持隐藏）</text>
+    <text x="165" y="88" text-anchor="middle" class="sub">记录成本 / token / 轮数 / 时长 / diff</text>
+  </g>
+
+  <path d="M785 618 L835 618" stroke="#e0f2fe" stroke-width="6" fill="none" stroke-linecap="round"/>
+  <path d="M785 618 L835 618" class="flow-blue" stroke="#0ea5e9" stroke-width="2.5" fill="none" marker-end="url(#arrowBlue)"/>
+
+  <g transform="translate(840,570)">
+    <rect width="380" height="96" rx="10" fill="#f0fdf4" stroke="#22c55e" stroke-width="2"/>
+    <rect width="380" height="28" rx="10" fill="url(#accGrad)"/>
+    <text x="190" y="19" text-anchor="middle" font-size="13" font-weight="bold" fill="#fff">acceptance/ — 黑盒验收</text>
+    <text x="190" y="50" text-anchor="middle" class="sub">Baseline/ 50 测试可见 · Tasks/ 隐藏任务测试</text>
+    <text x="190" y="70" text-anchor="middle" class="sub">WebApplicationFactory + TestClock 冻结时间</text>
+    <text x="190" y="88" text-anchor="middle" class="sub">CORRECT = 基线全过 + 任务测试全过</text>
+  </g>
+
+  <!-- Grading arrows back to apps -->
+  <path d="M1030 566 C1030 520 640 520 360 500" stroke="#dcfce7" stroke-width="6" fill="none" stroke-linecap="round"/>
+  <path d="M1030 566 C1030 520 640 520 360 500" class="flow-green" stroke="#22c55e" stroke-width="2.5" fill="none" marker-end="url(#arrowGreen)"/>
+
+  <!-- Agent reads both apps -->
+  <path d="M450 600 C380 600 300 560 265 510" stroke="#e0f2fe" stroke-width="6" fill="none" stroke-linecap="round" opacity="0.9"/>
+  <path d="M450 600 C380 600 300 560 265 510" class="flow-blue" stroke="#0ea5e9" stroke-width="2" fill="none" opacity="0.9"/>
+  <path d="M560 600 C680 600 800 560 880 512" stroke="#e0f2fe" stroke-width="6" fill="none" stroke-linecap="round" opacity="0.9"/>
+  <path d="M560 600 C680 600 800 560 880 512" class="flow-blue" stroke="#0ea5e9" stroke-width="2" fill="none" opacity="0.9"/>
+
+  <!-- Process notes (bottom-left) -->
+  <g transform="translate(60,700)">
+    <text x="0" y="0" font-size="13" font-weight="bold">流程说明</text>
+    <text x="0" y="24" class="sub">1. bench.cs 为每个会话准备可复现 workspace（应用副本 + 可见基线测试 + git 提交）</text>
+    <text x="0" y="44" class="sub">2. 无头 agent 会话按任务票实现功能；隐藏的任务测试在评分时才合入</text>
+    <text x="0" y="64" class="sub">3. 评分：构建零警告 + Baseline 50/50 + 任务测试全过 ⇒ CORRECT；结果落在 results/&lt;runId&gt;/</text>
+    <text x="0" y="84" class="sub">4. 对称性：两应用同规格同测试同模型，唯一变量是架构（注：lean-CA 对照实验见 comparison.md）</text>
+  </g>
+
+  <!-- Legend -->
+  <g transform="translate(880,700)">
+    <text x="0" y="0" font-size="13" font-weight="bold">图例</text>
+    <line x1="0" y1="20" x2="34" y2="20" stroke="#a855f7" stroke-width="3" stroke-dasharray="8,4"/><text x="42" y="24" class="sub">CA 分层调用链</text>
+    <line x1="150" y1="20" x2="184" y2="20" stroke="#42b883" stroke-width="3" stroke-dasharray="8,4"/><text x="192" y="24" class="sub">VSA 切片内聚</text>
+    <line x1="300" y1="20" x2="334" y2="20" stroke="#0ea5e9" stroke-width="3" stroke-dasharray="8,4"/><text x="342" y="24" class="sub">Agent 读代码</text>
+    <line x1="0" y1="44" x2="34" y2="44" stroke="#f97316" stroke-width="3" stroke-dasharray="8,4"/><text x="42" y="48" class="sub">规格输入</text>
+    <line x1="150" y1="44" x2="184" y2="44" stroke="#22c55e" stroke-width="3" stroke-dasharray="8,4"/><text x="192" y="48" class="sub">验收评分</text>
+  </g>
+
+  <text x="640" y="838" text-anchor="middle" class="sub">GitHub 上 SVG 动画静态渲染——在浏览器打开本文件可看流动动画</text>
+</svg>

@@ -8,6 +8,9 @@ Clean Architecture vs Vertical Slice — 哪种架构让 AI coding agent 更省�
 
 > GitHub 对 SVG 动画做静态渲染——在浏览器打开 `benchmark-architecture.svg` 可看流动动画。
 
+**在线交互版流水线图**（GitHub Pages，含 Live 动画与泳道视图）：
+<https://fangqiank.github.io/ca-vs-vsa-library-benchmark/.archify/workflow-bench-pipeline-20261213-071618/bench-pipeline.html>
+
 ## 布局
 
 ```
@@ -65,6 +68,9 @@ Clean Architecture vs Vertical Slice — which architecture is cheaper for AI co
 ![Architecture](benchmark-architecture.svg)
 
 > GitHub renders SVG animations statically — open `benchmark-architecture.svg` in a browser for the animated flows.
+
+**Interactive pipeline diagram online** (GitHub Pages, with Live animation and lane view):
+<https://fangqiank.github.io/ca-vs-vsa-library-benchmark/.archify/workflow-bench-pipeline-20261213-071618/bench-pipeline.html>
 
 ## Layout
 

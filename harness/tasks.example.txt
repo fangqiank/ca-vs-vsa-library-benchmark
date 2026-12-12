@@ -1,0 +1,9 @@
+# One task prompt per line. Blank lines and '#' comments are ignored.
+# The same prompt is sent unchanged to both architectures, one fresh session per run.
+# Keep prompts architecture-neutral (no project names or file paths).
+
+Add a use case to reschedule a booking: POST /bookings/{id}/reschedule with a new StartUtc in the body. A cancelled booking cannot be rescheduled (409). Unknown booking (404).
+Add a business rule: premium members get 20% off. Add an IsPremium flag to the booking owner concept as you see fit, and expose a discounted price field when getting bookings.
+Add a query endpoint GET /bookings/usage-report returning one row per room: RoomId and the number of bookings for that room.
+Add opening hours per room (a Room concept with opens/closes UTC times). When rescheduling a booking, reject new times outside the room's opening hours (409).
+Add a use case to create a booking: POST /bookings with RoomId and StartUtc. Reject creating a booking that overlaps another non-cancelled booking for the same room (409).

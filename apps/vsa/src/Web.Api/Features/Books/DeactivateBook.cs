@@ -1,11 +1,10 @@
-using MediatR;
+using Wolverine;
 using Microsoft.EntityFrameworkCore;
 
 namespace Web.Api.Features.Books;
 
-public sealed record DeactivateBookCommand(Guid BookId) : IRequest;
-
-public sealed class DeactivateBookHandler(LibraryDbContext db) : IRequestHandler<DeactivateBookCommand>
+public sealed record DeactivateBookCommand(Guid BookId);
+public sealed class DeactivateBookHandler(LibraryDbContext db)
 {
     public async Task Handle(DeactivateBookCommand request, CancellationToken cancellationToken)
     {
@@ -33,9 +32,9 @@ public static class DeactivateBookEndpoint
 {
     public static IEndpointRouteBuilder MapDeactivateBook(this IEndpointRouteBuilder app)
     {
-        app.MapPost("books/{id:guid}/deactivate", async (Guid id, IMediator mediator, CancellationToken ct) =>
+        app.MapPost("books/{id:guid}/deactivate", async (Guid id, IMessageBus bus, CancellationToken ct) =>
         {
-            await mediator.Send(new DeactivateBookCommand(id), ct);
+            await bus.InvokeAsync(new DeactivateBookCommand(id), ct);
             return Results.NoContent();
         });
         return app;

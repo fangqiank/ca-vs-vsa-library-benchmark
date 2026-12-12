@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using Wolverine;
 using System.Text.Json.Serialization;
 using Web.Api;
 using Web.Api.Features.Books;
@@ -8,7 +9,12 @@ using Web.Api.Features.Members;
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddDbContext<LibraryDbContext>(o => o.UseInMemoryDatabase("Library-Vsa"));
-builder.Services.AddMediatR(cfg => cfg.RegisterServicesFromAssembly(typeof(Program).Assembly));
+builder.Services.AddWolverine(opts =>
+{
+    // EF AddDbContext internals are opaque to Wolverine codegen
+    opts.CodeGeneration.AlwaysUseServiceLocationFor<LibraryDbContext>();
+    opts.ApplicationAssembly = typeof(Program).Assembly; // all handlers live in this single project
+});
 builder.Services.AddSingleton<TimeProvider>(TimeProvider.System);
 builder.Services.AddExceptionHandler<AppExceptionHandler>();
 builder.Services.AddProblemDetails();

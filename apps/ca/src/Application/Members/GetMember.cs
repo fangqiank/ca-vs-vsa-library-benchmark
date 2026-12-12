@@ -1,5 +1,4 @@
 using CleanArch.Domain;
-using MediatR;
 
 namespace CleanArch.Application.Members;
 
@@ -10,9 +9,8 @@ public static class MemberMapper
     public static MemberResponse ToResponse(this Member member) => new(member.Id, member.Email, member.Name);
 }
 
-public sealed record GetMemberQuery(Guid MemberId) : IRequest<MemberResponse>;
-
-public sealed class GetMemberHandler(IApplicationDbContext db) : IRequestHandler<GetMemberQuery, MemberResponse>
+public sealed record GetMemberQuery(Guid MemberId);
+public sealed class GetMemberHandler(IApplicationDbContext db)
 {
     public async Task<MemberResponse> Handle(GetMemberQuery request, CancellationToken cancellationToken)
     {

@@ -1,5 +1,5 @@
 using CleanArch.Application.Loans;
-using MediatR;
+using Wolverine;
 
 namespace Web.Api.Endpoints;
 
@@ -7,18 +7,18 @@ public static class LoanEndpoints
 {
     public static IEndpointRouteBuilder MapLoanEndpoints(this IEndpointRouteBuilder app)
     {
-        app.MapPost("loans", async (BorrowRequest request, IMediator mediator, CancellationToken ct) =>
+        app.MapPost("loans", async (BorrowRequest request, IMessageBus bus, CancellationToken ct) =>
         {
-            var id = await mediator.Send(new BorrowCommand(request.BookId, request.MemberId), ct);
+            var id = await bus.InvokeAsync<Guid>(new BorrowCommand(request.BookId, request.MemberId), ct);
             return Results.Ok(id);
         });
 
-        app.MapGet("loans/{id:guid}", async (Guid id, IMediator mediator, CancellationToken ct) =>
-            Results.Ok(await mediator.Send(new GetLoanQuery(id), ct)));
+        app.MapGet("loans/{id:guid}", async (Guid id, IMessageBus bus, CancellationToken ct) =>
+            Results.Ok(await bus.InvokeAsync<LoanResponse>(new GetLoanQuery(id), ct)));
 
-        app.MapPost("loans/{id:guid}/return", async (Guid id, IMediator mediator, CancellationToken ct) =>
+        app.MapPost("loans/{id:guid}/return", async (Guid id, IMessageBus bus, CancellationToken ct) =>
         {
-            await mediator.Send(new ReturnLoanCommand(id), ct);
+            await bus.InvokeAsync(new ReturnLoanCommand(id), ct);
             return Results.NoContent();
         });
 

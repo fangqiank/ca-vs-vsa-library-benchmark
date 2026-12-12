@@ -7,8 +7,9 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="MediatR" Version="12.5.0" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.InMemory" Version="11.0.*" />
+    <PackageReference Include="WolverineFx" Version="7.0.2" />
+    <PackageReference Include="WolverineFx.RuntimeCompilation" Version="7.0.2" />
   </ItemGroup>
 
 </Project>

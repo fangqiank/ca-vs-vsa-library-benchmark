@@ -1,13 +1,10 @@
 using CleanArch.Domain;
-using MediatR;
 using Microsoft.EntityFrameworkCore;
 
 namespace CleanArch.Application.Loans;
 
-public sealed record ReturnLoanCommand(Guid LoanId) : IRequest;
-
+public sealed record ReturnLoanCommand(Guid LoanId);
 public sealed class ReturnLoanHandler(IApplicationDbContext db, TimeProvider timeProvider)
-    : IRequestHandler<ReturnLoanCommand>
 {
     public async Task Handle(ReturnLoanCommand request, CancellationToken cancellationToken)
     {

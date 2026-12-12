@@ -1,5 +1,4 @@
 using CleanArch.Domain;
-using MediatR;
 using Microsoft.EntityFrameworkCore;
 
 namespace CleanArch.Application.Books;
@@ -12,9 +11,8 @@ public static class BookMapper
         new(book.Id, book.Title, book.Author, book.Copies, book.DailyLateFee, book.IsActive);
 }
 
-public sealed record GetBookQuery(Guid BookId) : IRequest<BookResponse>;
-
-public sealed class GetBookHandler(IApplicationDbContext db) : IRequestHandler<GetBookQuery, BookResponse>
+public sealed record GetBookQuery(Guid BookId);
+public sealed class GetBookHandler(IApplicationDbContext db)
 {
     public async Task<BookResponse> Handle(GetBookQuery request, CancellationToken cancellationToken)
     {
@@ -24,9 +22,8 @@ public sealed class GetBookHandler(IApplicationDbContext db) : IRequestHandler<G
     }
 }
 
-public sealed record ListBooksQuery(int? MinCopies) : IRequest<IReadOnlyList<BookResponse>>;
-
-public sealed class ListBooksHandler(IApplicationDbContext db) : IRequestHandler<ListBooksQuery, IReadOnlyList<BookResponse>>
+public sealed record ListBooksQuery(int? MinCopies);
+public sealed class ListBooksHandler(IApplicationDbContext db)
 {
     public async Task<IReadOnlyList<BookResponse>> Handle(ListBooksQuery request, CancellationToken cancellationToken)
     {

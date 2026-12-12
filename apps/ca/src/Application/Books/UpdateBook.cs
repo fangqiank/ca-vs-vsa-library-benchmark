@@ -1,12 +1,10 @@
 using CleanArch.Domain;
-using MediatR;
 using Microsoft.EntityFrameworkCore;
 
 namespace CleanArch.Application.Books;
 
-public sealed record UpdateBookCommand(Guid BookId, string Title, string Author, int Copies, decimal DailyLateFee) : IRequest;
-
-public sealed class UpdateBookHandler(IApplicationDbContext db) : IRequestHandler<UpdateBookCommand>
+public sealed record UpdateBookCommand(Guid BookId, string Title, string Author, int Copies, decimal DailyLateFee);
+public sealed class UpdateBookHandler(IApplicationDbContext db)
 {
     public async Task Handle(UpdateBookCommand request, CancellationToken cancellationToken)
     {

@@ -1,4 +1,4 @@
-using MediatR;
+using Wolverine;
 
 namespace Web.Api.Features.Members;
 
@@ -9,9 +9,8 @@ public static class MemberMapper
     public static MemberResponse ToResponse(this Member member) => new(member.Id, member.Email, member.Name);
 }
 
-public sealed record GetMemberQuery(Guid MemberId) : IRequest<MemberResponse>;
-
-public sealed class GetMemberHandler(LibraryDbContext db) : IRequestHandler<GetMemberQuery, MemberResponse>
+public sealed record GetMemberQuery(Guid MemberId);
+public sealed class GetMemberHandler(LibraryDbContext db)
 {
     public async Task<MemberResponse> Handle(GetMemberQuery request, CancellationToken cancellationToken)
     {
@@ -25,8 +24,8 @@ public static class GetMemberEndpoint
 {
     public static IEndpointRouteBuilder MapGetMember(this IEndpointRouteBuilder app)
     {
-        app.MapGet("members/{id:guid}", async (Guid id, IMediator mediator, CancellationToken ct) =>
-            Results.Ok(await mediator.Send(new GetMemberQuery(id), ct)));
+        app.MapGet("members/{id:guid}", async (Guid id, IMessageBus bus, CancellationToken ct) =>
+            Results.Ok(await bus.InvokeAsync<MemberResponse>(new GetMemberQuery(id), ct)));
         return app;
     }
 }

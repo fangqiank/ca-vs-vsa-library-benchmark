@@ -1,13 +1,11 @@
-using MediatR;
+using Wolverine;
 using Microsoft.EntityFrameworkCore;
 using Web.Api.Features.Loans;
 
 namespace Web.Api.Features.Members;
 
-public sealed record GetMemberLoansQuery(Guid MemberId) : IRequest<IReadOnlyList<LoanResponse>>;
-
+public sealed record GetMemberLoansQuery(Guid MemberId);
 public sealed class GetMemberLoansHandler(LibraryDbContext db)
-    : IRequestHandler<GetMemberLoansQuery, IReadOnlyList<LoanResponse>>
 {
     public async Task<IReadOnlyList<LoanResponse>> Handle(GetMemberLoansQuery request, CancellationToken cancellationToken)
     {
@@ -27,8 +25,8 @@ public static class GetMemberLoansEndpoint
 {
     public static IEndpointRouteBuilder MapGetMemberLoans(this IEndpointRouteBuilder app)
     {
-        app.MapGet("members/{id:guid}/loans", async (Guid id, IMediator mediator, CancellationToken ct) =>
-            Results.Ok(await mediator.Send(new GetMemberLoansQuery(id), ct)));
+        app.MapGet("members/{id:guid}/loans", async (Guid id, IMessageBus bus, CancellationToken ct) =>
+            Results.Ok(await bus.InvokeAsync<IReadOnlyList<LoanResponse>>(new GetMemberLoansQuery(id), ct)));
         return app;
     }
 }

@@ -1,12 +1,10 @@
 using CleanArch.Domain;
-using MediatR;
 using Microsoft.EntityFrameworkCore;
 
 namespace CleanArch.Application.Books;
 
-public sealed record CreateBookCommand(string Title, string Author, int Copies, decimal DailyLateFee) : IRequest<Guid>;
-
-public sealed class CreateBookHandler(IApplicationDbContext db) : IRequestHandler<CreateBookCommand, Guid>
+public sealed record CreateBookCommand(string Title, string Author, int Copies, decimal DailyLateFee);
+public sealed class CreateBookHandler(IApplicationDbContext db)
 {
     public async Task<Guid> Handle(CreateBookCommand request, CancellationToken cancellationToken)
     {

@@ -1,4 +1,4 @@
-using MediatR;
+using Wolverine;
 
 namespace Web.Api.Features.Books;
 
@@ -10,9 +10,8 @@ public static class BookMapper
         new(book.Id, book.Title, book.Author, book.Copies, book.DailyLateFee, book.IsActive);
 }
 
-public sealed record GetBookQuery(Guid BookId) : IRequest<BookResponse>;
-
-public sealed class GetBookHandler(LibraryDbContext db) : IRequestHandler<GetBookQuery, BookResponse>
+public sealed record GetBookQuery(Guid BookId);
+public sealed class GetBookHandler(LibraryDbContext db)
 {
     public async Task<BookResponse> Handle(GetBookQuery request, CancellationToken cancellationToken)
     {
@@ -26,8 +25,8 @@ public static class GetBookEndpoint
 {
     public static IEndpointRouteBuilder MapGetBook(this IEndpointRouteBuilder app)
     {
-        app.MapGet("books/{id:guid}", async (Guid id, IMediator mediator, CancellationToken ct) =>
-            Results.Ok(await mediator.Send(new GetBookQuery(id), ct)));
+        app.MapGet("books/{id:guid}", async (Guid id, IMessageBus bus, CancellationToken ct) =>
+            Results.Ok(await bus.InvokeAsync<BookResponse>(new GetBookQuery(id), ct)));
         return app;
     }
 }

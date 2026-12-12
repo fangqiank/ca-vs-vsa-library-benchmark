@@ -19,7 +19,7 @@ acceptance/   xUnit black-box HTTP tests; Baseline/ visible, Tasks/ hidden per-t
 
 Conventions per app are in `apps/<arch>/AGENTS.md` (CLAUDE.md there just points to it). Notable shared decisions:
 
-- **CQRS with MediatR 12.5.0** (Apache-2.0; v13+ is commercially licensed — do not upgrade) in BOTH apps; endpoints inject `IMediator`.
+- **CQRS with Wolverine** (WolverineFx 7.0.2, MIT) in BOTH apps; handlers are plain `*Handler` classes with `Handle` methods (no marker interfaces), endpoints inject `IMessageBus`. `WolverineFx.RuntimeCompilation` is referenced because Wolverine 7 no longer ships its runtime compiler, and `AlwaysUseServiceLocationFor` is set for the EF context types (AddDbContext internals are opaque to codegen).
 - **Errors as exceptions** — `NotFoundAppException` / `ConflictAppException` / `BusinessRuleAppException` / `ValidationAppException` mapped to RFC 9457 ProblemDetails (title = error code, e.g. `Loans.NoCopiesAvailable`).
 - **EF Core InMemory** (11.0.*), no migrations, no Docker; time always from the DI `TimeProvider` (the acceptance fixture replaces it with a settable `TestClock`).
 - net11.0 targets, built with the installed .NET 11 SDK.

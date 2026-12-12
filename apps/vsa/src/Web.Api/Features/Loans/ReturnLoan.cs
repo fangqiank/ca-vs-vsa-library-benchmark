@@ -1,12 +1,10 @@
-using MediatR;
+using Wolverine;
 using Microsoft.EntityFrameworkCore;
 
 namespace Web.Api.Features.Loans;
 
-public sealed record ReturnLoanCommand(Guid LoanId) : IRequest;
-
+public sealed record ReturnLoanCommand(Guid LoanId);
 public sealed class ReturnLoanHandler(LibraryDbContext db, TimeProvider timeProvider)
-    : IRequestHandler<ReturnLoanCommand>
 {
     public async Task Handle(ReturnLoanCommand request, CancellationToken cancellationToken)
     {
@@ -29,9 +27,9 @@ public static class ReturnLoanEndpoint
 {
     public static IEndpointRouteBuilder MapReturnLoan(this IEndpointRouteBuilder app)
     {
-        app.MapPost("loans/{id:guid}/return", async (Guid id, IMediator mediator, CancellationToken ct) =>
+        app.MapPost("loans/{id:guid}/return", async (Guid id, IMessageBus bus, CancellationToken ct) =>
         {
-            await mediator.Send(new ReturnLoanCommand(id), ct);
+            await bus.InvokeAsync(new ReturnLoanCommand(id), ct);
             return Results.NoContent();
         });
         return app;

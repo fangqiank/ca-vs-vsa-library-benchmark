@@ -1,4 +1,4 @@
-using MediatR;
+using Wolverine;
 
 namespace Web.Api.Features.Loans;
 
@@ -18,9 +18,8 @@ public static class LoanMapper
         new(loan.Id, loan.BookId, loan.MemberId, loan.BorrowedAt, loan.DueAt, loan.ReturnedAt, loan.Status, loan.Fine);
 }
 
-public sealed record GetLoanQuery(Guid LoanId) : IRequest<LoanResponse>;
-
-public sealed class GetLoanHandler(LibraryDbContext db) : IRequestHandler<GetLoanQuery, LoanResponse>
+public sealed record GetLoanQuery(Guid LoanId);
+public sealed class GetLoanHandler(LibraryDbContext db)
 {
     public async Task<LoanResponse> Handle(GetLoanQuery request, CancellationToken cancellationToken)
     {
@@ -34,8 +33,8 @@ public static class GetLoanEndpoint
 {
     public static IEndpointRouteBuilder MapGetLoan(this IEndpointRouteBuilder app)
     {
-        app.MapGet("loans/{id:guid}", async (Guid id, IMediator mediator, CancellationToken ct) =>
-            Results.Ok(await mediator.Send(new GetLoanQuery(id), ct)));
+        app.MapGet("loans/{id:guid}", async (Guid id, IMessageBus bus, CancellationToken ct) =>
+            Results.Ok(await bus.InvokeAsync<LoanResponse>(new GetLoanQuery(id), ct)));
         return app;
     }
 }

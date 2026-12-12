@@ -1,11 +1,10 @@
-using MediatR;
+using Wolverine;
 using Microsoft.EntityFrameworkCore;
 
 namespace Web.Api.Features.Books;
 
-public sealed record ListBooksQuery(int? MinCopies) : IRequest<IReadOnlyList<BookResponse>>;
-
-public sealed class ListBooksHandler(LibraryDbContext db) : IRequestHandler<ListBooksQuery, IReadOnlyList<BookResponse>>
+public sealed record ListBooksQuery(int? MinCopies);
+public sealed class ListBooksHandler(LibraryDbContext db)
 {
     public async Task<IReadOnlyList<BookResponse>> Handle(ListBooksQuery request, CancellationToken cancellationToken)
     {
@@ -27,8 +26,8 @@ public static class ListBooksEndpoint
 {
     public static IEndpointRouteBuilder MapListBooks(this IEndpointRouteBuilder app)
     {
-        app.MapGet("books", async (int? minCopies, IMediator mediator, CancellationToken ct) =>
-            Results.Ok(await mediator.Send(new ListBooksQuery(minCopies), ct)));
+        app.MapGet("books", async (int? minCopies, IMessageBus bus, CancellationToken ct) =>
+            Results.Ok(await bus.InvokeAsync<IReadOnlyList<BookResponse>>(new ListBooksQuery(minCopies), ct)));
         return app;
     }
 }

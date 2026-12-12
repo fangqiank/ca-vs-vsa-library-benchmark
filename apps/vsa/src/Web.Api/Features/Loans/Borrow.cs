@@ -1,14 +1,12 @@
-using MediatR;
+using Wolverine;
 using Microsoft.EntityFrameworkCore;
 using Web.Api.Features.Books;
 using Web.Api.Features.Members;
 
 namespace Web.Api.Features.Loans;
 
-public sealed record BorrowCommand(Guid BookId, Guid MemberId) : IRequest<Guid>;
-
+public sealed record BorrowCommand(Guid BookId, Guid MemberId);
 public sealed class BorrowHandler(LibraryDbContext db, TimeProvider timeProvider)
-    : IRequestHandler<BorrowCommand, Guid>
 {
     public async Task<Guid> Handle(BorrowCommand request, CancellationToken cancellationToken)
     {
@@ -59,9 +57,9 @@ public static class BorrowEndpoint
 {
     public static IEndpointRouteBuilder MapBorrow(this IEndpointRouteBuilder app)
     {
-        app.MapPost("loans", async (BorrowRequest request, IMediator mediator, CancellationToken ct) =>
+        app.MapPost("loans", async (BorrowRequest request, IMessageBus bus, CancellationToken ct) =>
         {
-            var id = await mediator.Send(new BorrowCommand(request.BookId, request.MemberId), ct);
+            var id = await bus.InvokeAsync<Guid>(new BorrowCommand(request.BookId, request.MemberId), ct);
             return Results.Ok(id);
         });
         return app;

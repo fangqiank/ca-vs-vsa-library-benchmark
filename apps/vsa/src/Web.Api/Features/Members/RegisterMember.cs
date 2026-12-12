@@ -1,11 +1,10 @@
-using MediatR;
+using Wolverine;
 using Microsoft.EntityFrameworkCore;
 
 namespace Web.Api.Features.Members;
 
-public sealed record RegisterMemberCommand(string Email, string Name) : IRequest<Guid>;
-
-public sealed class RegisterMemberHandler(LibraryDbContext db) : IRequestHandler<RegisterMemberCommand, Guid>
+public sealed record RegisterMemberCommand(string Email, string Name);
+public sealed class RegisterMemberHandler(LibraryDbContext db)
 {
     public async Task<Guid> Handle(RegisterMemberCommand request, CancellationToken cancellationToken)
     {
@@ -43,9 +42,9 @@ public static class RegisterMemberEndpoint
 {
     public static IEndpointRouteBuilder MapRegisterMember(this IEndpointRouteBuilder app)
     {
-        app.MapPost("members", async (RegisterMemberRequest request, IMediator mediator, CancellationToken ct) =>
+        app.MapPost("members", async (RegisterMemberRequest request, IMessageBus bus, CancellationToken ct) =>
         {
-            var id = await mediator.Send(new RegisterMemberCommand(request.Email, request.Name), ct);
+            var id = await bus.InvokeAsync<Guid>(new RegisterMemberCommand(request.Email, request.Name), ct);
             return Results.Ok(id);
         });
         return app;

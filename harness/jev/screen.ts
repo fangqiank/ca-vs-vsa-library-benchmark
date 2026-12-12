@@ -96,7 +96,7 @@ for (const [task, { ticket }] of Object.entries(TASKS)) {
   const res = await client.systemOne({
     state: {
       layout:
-        "Two symmetric apps implement a library-lending domain: Clean Architecture (5 projects, MediatR CQRS, one file per use case) and Vertical Slice (single project, one file per use case). A coding agent must implement the ticket in either app.",
+        "Two symmetric apps implement a library-lending domain: Clean Architecture (5 projects, Wolverine CQRS, one file per use case) and Vertical Slice (single project, one file per use case). A coding agent must implement the ticket in either app.",
       ticket: ticketText,
     },
     questions: { shape: SHAPE() },

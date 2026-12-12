@@ -1,5 +1,4 @@
 using CleanArch.Domain;
-using MediatR;
 
 namespace CleanArch.Application.Loans;
 
@@ -19,9 +18,8 @@ public static class LoanMapper
         new(loan.Id, loan.BookId, loan.MemberId, loan.BorrowedAt, loan.DueAt, loan.ReturnedAt, loan.Status, loan.Fine);
 }
 
-public sealed record GetLoanQuery(Guid LoanId) : IRequest<LoanResponse>;
-
-public sealed class GetLoanHandler(IApplicationDbContext db) : IRequestHandler<GetLoanQuery, LoanResponse>
+public sealed record GetLoanQuery(Guid LoanId);
+public sealed class GetLoanHandler(IApplicationDbContext db)
 {
     public async Task<LoanResponse> Handle(GetLoanQuery request, CancellationToken cancellationToken)
     {

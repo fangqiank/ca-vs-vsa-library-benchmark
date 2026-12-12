@@ -1,12 +1,10 @@
 using CleanArch.Domain;
-using MediatR;
 using Microsoft.EntityFrameworkCore;
 
 namespace CleanArch.Application.Books;
 
-public sealed record DeactivateBookCommand(Guid BookId) : IRequest;
-
-public sealed class DeactivateBookHandler(IApplicationDbContext db) : IRequestHandler<DeactivateBookCommand>
+public sealed record DeactivateBookCommand(Guid BookId);
+public sealed class DeactivateBookHandler(IApplicationDbContext db)
 {
     public async Task Handle(DeactivateBookCommand request, CancellationToken cancellationToken)
     {

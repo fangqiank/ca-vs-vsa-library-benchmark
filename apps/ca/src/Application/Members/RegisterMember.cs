@@ -1,12 +1,10 @@
 using CleanArch.Domain;
-using MediatR;
 using Microsoft.EntityFrameworkCore;
 
 namespace CleanArch.Application.Members;
 
-public sealed record RegisterMemberCommand(string Email, string Name) : IRequest<Guid>;
-
-public sealed class RegisterMemberHandler(IApplicationDbContext db) : IRequestHandler<RegisterMemberCommand, Guid>
+public sealed record RegisterMemberCommand(string Email, string Name);
+public sealed class RegisterMemberHandler(IApplicationDbContext db)
 {
     public async Task<Guid> Handle(RegisterMemberCommand request, CancellationToken cancellationToken)
     {

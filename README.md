@@ -46,7 +46,7 @@ cd harness/jev && npm install && npm run screen   # 测试一致性 + 任务形�
 
 ## 对称性约定（两应用一致）
 
-- MediatR 12.5.0 CQRS（Apache-2.0；v13+ 商业授权，勿升级）、错误即异常 → RFC 9457 ProblemDetails（title = 错误码）
+- Wolverine CQRS（WolverineFx 7.0.2，MIT；handler 为无标记接口的约定式 `Handle` 方法）、错误即异常 → RFC 9457 ProblemDetails（title = 错误码）
 - EF Core InMemory，无迁移无 Docker；时间一律走 DI `TimeProvider`（验收换 `TestClock` 冻结时间）
 - net11.0，构建零警告；端点形状 / ProblemDetails title 以任务票为准
 
@@ -104,7 +104,7 @@ cd harness/jev && npm install && npm run screen   # test consistency + task shap
 
 ## Symmetry conventions (identical in both apps)
 
-- MediatR 12.5.0 CQRS (Apache-2.0; v13+ is commercially licensed — do not upgrade), errors as exceptions → RFC 9457 ProblemDetails (title = error code)
+- Wolverine CQRS (WolverineFx 7.0.2, MIT; handlers are convention-based `Handle` methods without marker interfaces), errors as exceptions → RFC 9457 ProblemDetails (title = error code)
 - EF Core InMemory, no migrations, no Docker; all time via DI `TimeProvider` (swapped for a frozen `TestClock` in acceptance tests)
 - net11.0, warning-free builds; endpoint shapes / ProblemDetails titles follow the task tickets
 

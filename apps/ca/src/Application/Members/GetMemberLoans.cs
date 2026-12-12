@@ -1,14 +1,11 @@
 using CleanArch.Application.Loans;
 using CleanArch.Domain;
-using MediatR;
 using Microsoft.EntityFrameworkCore;
 
 namespace CleanArch.Application.Members;
 
-public sealed record GetMemberLoansQuery(Guid MemberId) : IRequest<IReadOnlyList<LoanResponse>>;
-
+public sealed record GetMemberLoansQuery(Guid MemberId);
 public sealed class GetMemberLoansHandler(IApplicationDbContext db)
-    : IRequestHandler<GetMemberLoansQuery, IReadOnlyList<LoanResponse>>
 {
     public async Task<IReadOnlyList<LoanResponse>> Handle(GetMemberLoansQuery request, CancellationToken cancellationToken)
     {

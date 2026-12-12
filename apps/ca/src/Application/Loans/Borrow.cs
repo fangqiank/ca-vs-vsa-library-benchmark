@@ -1,15 +1,12 @@
 using CleanArch.Application.Books;
 using CleanArch.Application.Members;
 using CleanArch.Domain;
-using MediatR;
 using Microsoft.EntityFrameworkCore;
 
 namespace CleanArch.Application.Loans;
 
-public sealed record BorrowCommand(Guid BookId, Guid MemberId) : IRequest<Guid>;
-
+public sealed record BorrowCommand(Guid BookId, Guid MemberId);
 public sealed class BorrowHandler(IApplicationDbContext db, TimeProvider timeProvider)
-    : IRequestHandler<BorrowCommand, Guid>
 {
     public async Task<Guid> Handle(BorrowCommand request, CancellationToken cancellationToken)
     {

@@ -1,11 +1,10 @@
-using MediatR;
+using Wolverine;
 using Microsoft.EntityFrameworkCore;
 
 namespace Web.Api.Features.Books;
 
-public sealed record CreateBookCommand(string Title, string Author, int Copies, decimal DailyLateFee) : IRequest<Guid>;
-
-public sealed class CreateBookHandler(LibraryDbContext db) : IRequestHandler<CreateBookCommand, Guid>
+public sealed record CreateBookCommand(string Title, string Author, int Copies, decimal DailyLateFee);
+public sealed class CreateBookHandler(LibraryDbContext db)
 {
     public async Task<Guid> Handle(CreateBookCommand request, CancellationToken cancellationToken)
     {
@@ -44,10 +43,9 @@ public static class CreateBookEndpoint
 {
     public static IEndpointRouteBuilder MapCreateBook(this IEndpointRouteBuilder app)
     {
-        app.MapPost("books", async (CreateBookRequest request, IMediator mediator, CancellationToken ct) =>
+        app.MapPost("books", async (CreateBookRequest request, IMessageBus bus, CancellationToken ct) =>
         {
-            var id = await mediator.Send(
-                new CreateBookCommand(request.Title, request.Author, request.Copies, request.DailyLateFee), ct);
+            var id = await bus.InvokeAsync<Guid>(new CreateBookCommand(request.Title, request.Author, request.Copies, request.DailyLateFee), ct);
             return Results.Ok(id);
         });
         return app;

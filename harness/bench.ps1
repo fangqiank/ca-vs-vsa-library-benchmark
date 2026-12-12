@@ -50,6 +50,8 @@ if (git status --porcelain) {
   Write-Warning "Working tree is dirty. Reset only covers each arch's src/tests folders - commit your baseline first."
 }
 
+# resolve once, absolutely: the script Push-Location's into project dirs later
+$OutDir = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($OutDir)
 New-Item -ItemType Directory -Force -Path $OutDir | Out-Null
 $stamp   = Get-Date -Format "yyyyMMdd-HHmmss"
 $csvPath = Join-Path $OutDir "bench-$stamp.csv"

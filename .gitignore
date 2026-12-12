@@ -488,3 +488,6 @@ $RECYCLE.BIN/
 
 # bench harness results
 harness/results/
+
+# bench harness results
+/results/

@@ -4,73 +4,42 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Purpose
 
-Benchmark demo comparing **Clean Architecture** vs **Vertical Slice Architecture** for AI coding agents. Reproduces the experiment from Milan Jovanović ("Clean Architecture vs Vertical Slice for AI Agents"): the same small meeting-room booking domain is implemented twice, once per architecture, so the same feature requests can be handed to an agent on both and compared by cost / tokens / files touched / speed.
+Benchmark demo comparing **Clean Architecture** vs **Vertical Slice Architecture** for AI coding agents. It mirrors the layout of Milan Jovanović's `ca-vs-vsa-agent-benchmark` repo (local copy: `E:\dotnetcore\ca-vs-vsa-agent-benchmark-main`), implements the same baseline spec (`spec/requirements.md`: rooms / members / bookings), and is driven by **the author's own harness** (`bench.cs`) — this repo only provides compatible `apps/`, `spec/`, and `acceptance/`.
 
-The `Booking` entity and CancelBooking use case are **intentionally duplicated** in both implementations — each is self-contained, like the benchmark's separate solution folders.
+Both apps implement the same spec and pass the 77-test baseline acceptance suite. Both ship the same seeded overlap bug (back-to-back bookings rejected) so task T03 has something to fix — this is intentional, do not "fix" it outside of a T03 run.
+
+## Layout
+
+```
+apps/ca/      Clean Architecture: SharedKernel / Domain / Application / Infrastructure / Web.Api (RoomBookings.slnx)
+apps/vsa/     Vertical Slice: single Web.Api project, one file per use case under Features/ (RoomBookings.slnx)
+spec/         requirements.md (shared baseline spec) + tasks/ (the 5 agent tickets T01-T05)
+acceptance/   xUnit black-box HTTP tests; Baseline/ visible, Tasks/ hidden per-task (T01..T05 traits)
+```
+
+Conventions per app are in `apps/<arch>/AGENTS.md` (CLAUDE.md there just points to it). Notable shared decisions:
+
+- **CQRS with MediatR 12.5.0** (Apache-2.0; v13+ is commercially licensed — do not upgrade) in BOTH apps; endpoints inject `IMediator`.
+- **Errors as exceptions** — `NotFoundAppException` / `ConflictAppException` / `BusinessRuleAppException` / `ValidationAppException` mapped to RFC 9457 ProblemDetails (title = error code, e.g. `Bookings.Overlap`).
+- **EF Core InMemory** (11.0.*), no migrations, no Docker; time always from the DI `TimeProvider` (the acceptance fixture replaces it with a settable `TestClock`).
+- net11.0 targets, built with the installed .NET 11 SDK.
 
 ## Commands
 
 ```bash
-dotnet build                            # build all (net10.0 targets, .NET 11 SDK)
-dotnet test                             # run all tests
-dotnet test --filter "FullyQualifiedName~Cancels_existing"   # single test
-dotnet run --project src/CleanArch.Api      # Clean Architecture API → http://localhost:5001
-dotnet run --project src/VerticalSlice.Api  # Vertical Slice API    → http://localhost:5002
+dotnet build apps/ca/RoomBookings.slnx        # must stay warning-free (harness enforces it)
+dotnet test apps/ca/RoomBookings.slnx         # visible baseline suite per app (same for apps/vsa)
+
+# Grade a task against an app without an agent (free):
+dotnet run E:\dotnetcore\ca-vs-vsa-agent-benchmark-main\harness\bench.cs -- grade --workspace <dir> --task T01
+
+# Full benchmark (author's harness, run from the author repo or with --root):
+dotnet run E:\dotnetcore\ca-vs-vsa-agent-benchmark-main\harness\bench.cs -- run --task all --runs 3 --model haiku --root E:\dotnetcore\CleanArchVsVerticalArch
+# dry run (no agent, free):   ... run --task T03 --dry-run --root <this repo>
 ```
 
-Endpoints (both APIs seed 3 bookings at startup, one with fixed id `00000000-0000-0000-0000-000000000001`):
+Grading = build exit 0 + `--filter "Category=Baseline|Category=<TASK>"` TRX: correct only when baseline tests AND that task's hidden tests all pass. Results land in `results/` (gitignored).
 
-```bash
-curl http://localhost:5001/bookings                                        # GET list
-curl -X POST http://localhost:5001/bookings/00000000-0000-0000-0000-000000000001/cancel   # → 204
-# again → 409 (already cancelled); unknown id → 404
-```
+## Task workflow (benchmark tickets)
 
-## Toolchain note
-
-Targets are `net10.0` (to match the benchmark) but only the .NET 11 SDK (11.0.x) is installed. The SDK compiles net10.0 fine; runnable projects (APIs + test projects) set `<RollForward>LatestMajor</RollForward>` so they execute on the installed .NET 11 runtime. Do not remove that property. New projects must use `net10.0`.
-
-## Architecture
-
-### Clean Architecture — `src/CleanArch.*` (4 projects, dependencies point inward)
-
-```
-CleanArch.Api            Minimal API endpoints + DI wiring + seed (references Application + Infrastructure)
-CleanArch.Infrastructure BookingDbContext : DbContext, IApplicationDbContext (EF Core InMemory)
-CleanArch.Application    IApplicationDbContext, MediatR Commands/Queries + Handlers (e.g. Bookings/CancelBooking*, Bookings/GetBookings*)
-CleanArch.Domain         Booking entity with Cancel() business rule
-```
-
-CQRS via MediatR 12.5.0 (Apache-2.0; v13+ is commercially licensed — do not upgrade). Commands implement `IRequestHandler<TCommand, TResult>`, endpoints send via `IMediator`. One use case touches ~6 files across 4 projects. The `IApplicationDbContext` wrapper is kept deliberately — it reproduces the "context tax" the benchmark measures.
-
-### Vertical Slice — `src/VerticalSlice.Api` (single project)
-
-```
-Features/Bookings/CancelBooking.cs   Command + Handler + Endpoint in ONE file
-Features/Bookings/GetBookings.cs     Query + Response + Handler + Endpoint in ONE file
-Common/Persistence/BookingDbContext.cs
-Domain/Booking.cs
-Program.cs
-```
-
-Same CQRS/MediatR patterns, same use case touches ~3 files with 80% of the logic in the single feature file. New features go in a new `Features/<Area>/<FeatureName>.cs` file; shared persistence lives in `Common/`, entities in `Domain/`.
-
-## Testing
-
-Both test projects (xUnit, `tests/`) mirror each other: cancel existing booking → true, unknown booking → false, already-cancelled → `InvalidOperationException`, plus GetBookings returns all mapped / empty list. Handlers are constructed directly against an EF Core InMemory `DbContext` (no real database, no MediatR pipeline in unit tests).
-
-## Extending the benchmark
-
-When adding a feature (e.g. the video's other tasks: reschedule booking, premium-member discount, room usage report, room opening hours), implement it in **both** architectures following each one's conventions — that parallelism is the point of the repo.
-
-## Agent benchmark harness
-
-`harness/bench.ps1` runs identical task prompts through headless Claude Code (`claude -p --output-format json`) against both architectures and reports avg cost / duration / output tokens / files changed, with a VS-vs-CA delta table.
-
-```powershell
-# Baseline must be committed (reset = git checkout/clean over each arch's folders).
-powershell -ExecutionPolicy Bypass -File harness/bench.ps1 -TasksFile harness/tasks.example.txt -Runs 3 -Model opus
-# -DryRun prints the plan without invoking claude; results append to harness/results/*.csv (gitignored).
-```
-
-Each run is a fresh session (like the video's no-memory setup); the default `-ExtraArgs` is `--dangerously-skip-permissions` so headless runs don't stall on permission prompts. Keep task prompts architecture-neutral — no project names or file paths.
+Each task ticket in `spec/tasks/Txx-*.md` is handed verbatim to a fresh agent session working in one app. When implementing a task manually, follow the ticket exactly (endpoint shapes, status codes, ProblemDetails titles) — the hidden tests in `acceptance/Tasks/` are the oracle.

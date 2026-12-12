@@ -1,6 +1,6 @@
 # ca-vs-vsa-library-benchmark
 
-Clean Architecture vs Vertical Slice — 哪种架构让 AI coding agent 更省？我们在图书馆借阅域（Book / Member / Loan）复现并检验了 Milan Jovanović 的 [`ca-vs-vsa-agent-benchmark`](https://github.com/milan-jovanovic/ca-vs-vsa-agent-benchmark) 基准：同规格、同隐藏测试、同模型，用**作者原版 harness**（`bench.cs`，零修改）驱动两个对称实现，逐会话记录成本 / token / 轮数 / 时长 / 判定。
+Clean Architecture vs Vertical Slice — 哪种架构让 AI coding agent 更省？我们在图书馆借阅域（Book / Member / Loan）复现并检验了 Milan Jovanović 的 [`ca-vs-vsa-agent-benchmark`](https://github.com/m-jovanovic/ca-vs-vsa-agent-benchmark) 基准：同规格、同隐藏测试、同模型，用**作者原版 harness**（`bench.cs`，零修改）驱动两个对称实现，逐会话记录成本 / token / 轮数 / 时长 / 判定。
 
 ![架构图](benchmark-architecture.svg)
 

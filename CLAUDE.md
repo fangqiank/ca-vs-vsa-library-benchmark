@@ -62,3 +62,15 @@ Both test projects (xUnit, `tests/`) mirror each other: cancel existing booking 
 ## Extending the benchmark
 
 When adding a feature (e.g. the video's other tasks: reschedule booking, premium-member discount, room usage report, room opening hours), implement it in **both** architectures following each one's conventions — that parallelism is the point of the repo.
+
+## Agent benchmark harness
+
+`harness/bench.ps1` runs identical task prompts through headless Claude Code (`claude -p --output-format json`) against both architectures and reports avg cost / duration / output tokens / files changed, with a VS-vs-CA delta table.
+
+```powershell
+# Baseline must be committed (reset = git checkout/clean over each arch's folders).
+powershell -ExecutionPolicy Bypass -File harness/bench.ps1 -TasksFile harness/tasks.example.txt -Runs 3 -Model opus
+# -DryRun prints the plan without invoking claude; results append to harness/results/*.csv (gitignored).
+```
+
+Each run is a fresh session (like the video's no-memory setup); the default `-ExtraArgs` is `--dangerously-skip-permissions` so headless runs don't stall on permission prompts. Keep task prompts architecture-neutral — no project names or file paths.

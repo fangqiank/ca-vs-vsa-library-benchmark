@@ -15,7 +15,8 @@ apps/ca/     Clean Architecture：SharedKernel / Domain / Application / Infrastr
 apps/vsa/    Vertical Slice：单项目，Features/ 下一个用例一个文件
 spec/        requirements.md（借阅上限/借期/罚金/续借规格）+ tasks/T01–T05（agent 任务票）
 acceptance/  黑盒 xUnit 验收：Baseline/ 50 测试可见，Tasks/ 隐藏任务测试
-results/     每次 run 的会话明细 + 对比报告（gitignored，仅 comparison.md 入库）
+harness/jev/ JEV（TypeSafe System One）筛查脚本：隐藏测试一致性 + 任务形状标注
+results/     每次 run 的会话明细 + 对比报告（gitignored，仅 comparison.md / test-screening.md / jev-calibration.md 入库）
 ```
 
 ## 命令
@@ -27,6 +28,9 @@ dotnet test  apps/ca/RoomBookings.slnx      # 可见基线测试（apps/vsa 同�
 # 用作者 harness 跑基准（5 任务 × 2 架构 × N 轮）
 dotnet run <author-repo>/harness/bench.cs -- run --task all --runs 5 --model haiku --root <本仓库>
 # 免费验证（不跑 agent）：--dry-run；  单应用评分：-- grade --workspace <dir> --task T01
+
+# JEV 筛查（需 TYPESAFE_API_KEY 环境变量；详见 harness/jev/screen.ts）
+cd harness/jev && npm install && npm run screen   # 测试一致性 + 任务形状 → results/test-screening.md
 ```
 
 ## 关键发现（5 轮 × 5 任务 × 2 架构 = 50 会话，含 T05 补跑，正确率 50/50）
@@ -69,7 +73,8 @@ apps/ca/     Clean Architecture: SharedKernel / Domain / Application / Infrastru
 apps/vsa/    Vertical Slice: single project, one file per use case under Features/
 spec/        requirements.md (borrow limits / loan periods / fines / renewals) + tasks/T01–T05 (agent tickets)
 acceptance/  Black-box xUnit suite: Baseline/ 50 visible tests, Tasks/ hidden per-task tests
-results/     Per-run session details + comparison reports (gitignored; only comparison.md committed)
+harness/jev/ JEV (TypeSafe System One) screening: hidden-test consistency + task-shape labeling
+results/     Per-run session details + reports (gitignored; only comparison.md / test-screening.md / jev-calibration.md committed)
 ```
 
 ## Commands
@@ -81,6 +86,9 @@ dotnet test  apps/ca/RoomBookings.slnx      # visible baseline suite (same for a
 # Run the benchmark via the author's harness (5 tasks × 2 architectures × N rounds)
 dotnet run <author-repo>/harness/bench.cs -- run --task all --runs 5 --model haiku --root <this repo>
 # Free checks (no agent): --dry-run;  grade one app: -- grade --workspace <dir> --task T01
+
+# JEV screening (needs a TYPESAFE_API_KEY env var; see harness/jev/screen.ts)
+cd harness/jev && npm install && npm run screen   # test consistency + task shapes → results/test-screening.md
 ```
 
 ## Key findings (5 rounds × 5 tasks × 2 architectures = 50 sessions incl. T05 rerun, 50/50 correct)

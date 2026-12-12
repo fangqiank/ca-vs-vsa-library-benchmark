@@ -108,11 +108,12 @@ foreach ($arch in $archMap.Keys) {
         if ($Model)     { $claudeArgs += @("--model", $Model) }
         if ($ExtraArgs) { $claudeArgs += (($ExtraArgs -split "\s+") | Where-Object { $_ }) }
         # EAP=Continue: PS 5.1 turns native stderr into a terminating error otherwise.
-        # Stdout only - 2>&1 would wrap stderr lines as ErrorRecords and corrupt the JSON.
+        # Stdout only, joined raw: Out-String wraps at console width and breaks long JSON lines.
         $prevEap = $ErrorActionPreference
         $ErrorActionPreference = "Continue"
-        $raw = (& claude @claudeArgs | Out-String).Trim()
+        $raw = ((& claude @claudeArgs) -join "`n").Trim()
         $ErrorActionPreference = $prevEap
+        $raw | Set-Content -Path (Join-Path $OutDir ("raw-{0}-t{1}-r{2}.log" -f $arch, ($t + 1), $run)) -Encoding UTF8
         if ($LASTEXITCODE -ne 0) {
           Write-Warning "  claude exited with code $LASTEXITCODE"
         }
@@ -141,7 +142,12 @@ foreach ($arch in $archMap.Keys) {
       $row.FilesChanged = Get-ChangedFileCount $cfg.Reset
 
       $rows.Add([pscustomobject] $row)
-      $rows | Export-Csv -Path $csvPath -Append -NoTypeInformation -Encoding UTF8
+      # append only the new row - re-exporting $rows would duplicate every earlier row
+      if (Test-Path $csvPath) {
+        $row | Export-Csv -Path $csvPath -Append -NoTypeInformation -Encoding UTF8
+      } else {
+        $row | Export-Csv -Path $csvPath -NoTypeInformation -Encoding UTF8
+      }
     }
   }
 

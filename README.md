@@ -38,6 +38,7 @@ dotnet run <author-repo>/harness/bench.cs -- run --task all --runs 5 --model hai
 | **任务形状决定优势**：VSA 成本优势从纯切片 T01 -26% → T02 -16% → 单点修复 T03 -6% → 跨切片报表 T04 持平 → 多规则变更 T05 -12% | 5 轮分任务数据 |
 | **单轮结论不可靠（已量化）**：会话成本标准差 ≈ 均值 51%；同一任务三次测量给出 -24% / +6% / -12% 三个答案 | 同上 |
 | **评分器先于结论**：5 个隐藏测试出过 3 个假阴性（JsonElement 比较、跨规则测试、整字典反序列化撞 Guid）——基准测的首先是测试作者 | git log（测试修复提交） |
+| **JEV（TypeSafe System One）筛查**：任务形状标注 5/5 命中人工分析，独立佐证"任务偏科"脚注；但校准验证显示 JEV 抓不到机制级测试缺陷（坏测试 0.78-0.81 vs 修后 0.74-0.80，无区分度）——评分 oracle 必须是真实执行 | `results/test-screening.md` · `results/jev-calibration.md` |
 
 ## 对称性约定（两应用一致）
 
@@ -91,6 +92,7 @@ dotnet run <author-repo>/harness/bench.cs -- run --task all --runs 5 --model hai
 | **Task shape decides the advantage**: VSA's cost edge fades from pure-slice T01 -26% → T02 -16% → single-fix T03 -6% → cross-slice report T04 ≈ 0 → multi-rule T05 -12% | per-task 5-round data |
 | **Single-round conclusions are unreliable (quantified)**: per-session cost SD ≈ 51% of the mean; the same task measured three times gave -24% / +6% / -12% | same |
 | **The grader comes before the conclusion**: 3 of 5 hidden tests had false negatives (JsonElement comparisons, a test breaking two rules, dictionary deserialization hitting a Guid) — a benchmark first tests its test author | git log (test-fix commits) |
+| **JEV (TypeSafe System One) screening**: task-shape labels matched the manual analysis 5/5, independently supporting the task-bias footnote; but calibration against the historically broken test shows JEV cannot detect mechanism-level test bugs (broken 0.78-0.81 vs fixed 0.74-0.80, no discrimination) — the grading oracle must remain real execution | `results/test-screening.md` · `results/jev-calibration.md` |
 
 ## Symmetry conventions (identical in both apps)
 

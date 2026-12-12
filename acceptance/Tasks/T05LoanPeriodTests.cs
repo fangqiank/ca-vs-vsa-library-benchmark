@@ -8,12 +8,17 @@ namespace AcceptanceTests.Tasks;
 [Trait("Category", "T05")]
 public sealed class T05LoanPeriodTests(AppFactory factory) : ApiTest(factory)
 {
+    // Deserialization target for the book response: only the fields we assert on.
+    // A Dictionary<string, int> fails on the Guid id; a JsonElement comparison is
+    // never equal to a C# primitive. Typed record avoids both false negatives.
+    private sealed record BookPeriodView(Guid Id, int LoanPeriodDays);
+
     [Fact]
     public async Task New_books_default_to_14_day_period()
     {
         Guid bookId = await AddBookAsync();
 
-        (await ReadOkAsync<Dictionary<string, int>>(await Client.GetAsync($"books/{bookId}")))["loanPeriodDays"]
+        (await ReadOkAsync<BookPeriodView>(await Client.GetAsync($"books/{bookId}"))).LoanPeriodDays
             .ShouldBe(14);
     }
 
@@ -24,7 +29,7 @@ public sealed class T05LoanPeriodTests(AppFactory factory) : ApiTest(factory)
             "books", new { title = Unique("Period"), author = "A", copies = 1, dailyLateFee = 0.50m, loanPeriodDays = 7 });
 
         Guid bookId = await ReadIdAsync(response);
-        (await ReadOkAsync<Dictionary<string, int>>(await Client.GetAsync($"books/{bookId}")))["loanPeriodDays"]
+        (await ReadOkAsync<BookPeriodView>(await Client.GetAsync($"books/{bookId}"))).LoanPeriodDays
             .ShouldBe(7);
     }
 
@@ -38,7 +43,7 @@ public sealed class T05LoanPeriodTests(AppFactory factory) : ApiTest(factory)
         await ShouldBeStatusAsync(await Client.PutAsJsonAsync(
             $"books/{bookId}", new { title = Unique("Keep2"), author = "B", copies = 2, dailyLateFee = 0.50m }), HttpStatusCode.NoContent);
 
-        (await ReadOkAsync<Dictionary<string, int>>(await Client.GetAsync($"books/{bookId}")))["loanPeriodDays"]
+        (await ReadOkAsync<BookPeriodView>(await Client.GetAsync($"books/{bookId}"))).LoanPeriodDays
             .ShouldBe(30);
     }
 
@@ -50,7 +55,7 @@ public sealed class T05LoanPeriodTests(AppFactory factory) : ApiTest(factory)
         await ShouldBeStatusAsync(await Client.PutAsJsonAsync(
             $"books/{bookId}", new { title = Unique("P"), author = "A", copies = 1, dailyLateFee = 0.50m, loanPeriodDays = 7 }), HttpStatusCode.NoContent);
 
-        (await ReadOkAsync<Dictionary<string, int>>(await Client.GetAsync($"books/{bookId}")))["loanPeriodDays"]
+        (await ReadOkAsync<BookPeriodView>(await Client.GetAsync($"books/{bookId}"))).LoanPeriodDays
             .ShouldBe(7);
     }
 

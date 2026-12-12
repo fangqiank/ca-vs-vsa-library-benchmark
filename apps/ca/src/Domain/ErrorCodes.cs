@@ -1,11 +1,11 @@
 namespace CleanArch.Domain;
 
-public static class RoomErrors
+public static class BookErrors
 {
-    public const string NotFound = "Rooms.NotFound";
-    public const string NameNotUnique = "Rooms.NameNotUnique";
-    public const string AlreadyInactive = "Rooms.AlreadyInactive";
-    public const string HasUpcomingBookings = "Rooms.HasUpcomingBookings";
+    public const string NotFound = "Books.NotFound";
+    public const string TitleNotUnique = "Books.TitleNotUnique";
+    public const string AlreadyInactive = "Books.AlreadyInactive";
+    public const string HasActiveLoans = "Books.HasActiveLoans";
 }
 
 public static class MemberErrors
@@ -14,14 +14,11 @@ public static class MemberErrors
     public const string EmailNotUnique = "Members.EmailNotUnique";
 }
 
-public static class BookingErrors
+public static class LoanErrors
 {
-    public const string NotFound = "Bookings.NotFound";
-    public const string AlreadyCancelled = "Bookings.AlreadyCancelled";
-    public const string AlreadyStarted = "Bookings.AlreadyStarted";
-    public const string RoomInactive = "Bookings.RoomInactive";
-    public const string StartInPast = "Bookings.StartInPast";
-    public const string CapacityExceeded = "Bookings.CapacityExceeded";
-    public const string Overlap = "Bookings.Overlap";
-    public const string OutsideOpeningHours = "Bookings.OutsideOpeningHours";
+    public const string NotFound = "Loans.NotFound";
+    public const string AlreadyReturned = "Loans.AlreadyReturned";
+    public const string BookInactive = "Loans.BookInactive";
+    public const string BorrowLimitExceeded = "Loans.BorrowLimitExceeded";
+    public const string NoCopiesAvailable = "Loans.NoCopiesAvailable";
 }

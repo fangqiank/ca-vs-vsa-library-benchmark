@@ -16,8 +16,8 @@ public static class MemberEndpoints
         app.MapGet("members/{id:guid}", async (Guid id, IMediator mediator, CancellationToken ct) =>
             Results.Ok(await mediator.Send(new GetMemberQuery(id), ct)));
 
-        app.MapGet("members/{id:guid}/bookings", async (Guid id, IMediator mediator, CancellationToken ct) =>
-            Results.Ok(await mediator.Send(new GetMemberBookingsQuery(id), ct)));
+        app.MapGet("members/{id:guid}/loans", async (Guid id, IMediator mediator, CancellationToken ct) =>
+            Results.Ok(await mediator.Send(new GetMemberLoansQuery(id), ct)));
 
         return app;
     }

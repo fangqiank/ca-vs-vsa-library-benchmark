@@ -1,5 +1,5 @@
 using CleanArch.Application;
-using CleanArch.Application.Bookings;
+using CleanArch.Application.Loans;
 using CleanArch.Infrastructure;
 using Microsoft.EntityFrameworkCore;
 using System.Text.Json.Serialization;
@@ -8,9 +8,9 @@ using Web.Api.Endpoints;
 
 var builder = WebApplication.CreateBuilder(args);
 
-builder.Services.AddDbContext<BookingDbContext>(o => o.UseInMemoryDatabase("RoomBookings-Ca"));
-builder.Services.AddScoped<IApplicationDbContext>(sp => sp.GetRequiredService<BookingDbContext>());
-builder.Services.AddMediatR(cfg => cfg.RegisterServicesFromAssembly(typeof(CreateBookingHandler).Assembly));
+builder.Services.AddDbContext<LibraryDbContext>(o => o.UseInMemoryDatabase("Library-Ca"));
+builder.Services.AddScoped<IApplicationDbContext>(sp => sp.GetRequiredService<LibraryDbContext>());
+builder.Services.AddMediatR(cfg => cfg.RegisterServicesFromAssembly(typeof(BorrowHandler).Assembly));
 builder.Services.AddSingleton<TimeProvider>(TimeProvider.System);
 builder.Services.AddExceptionHandler<AppExceptionHandler>();
 builder.Services.AddProblemDetails();
@@ -22,9 +22,9 @@ var app = builder.Build();
 
 app.UseExceptionHandler();
 
-app.MapRoomEndpoints();
+app.MapBookEndpoints();
 app.MapMemberEndpoints();
-app.MapBookingEndpoints();
+app.MapLoanEndpoints();
 
 app.Run();
 

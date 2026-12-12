@@ -1,25 +1,24 @@
-# Premium members get a discount
+# Premium members get a longer loan period
 
-We are launching a Premium membership. Premium members pay 20% less for bookings.
+We are launching a Premium membership. Premium members keep books for 21 days
+instead of 14.
 
 ## API changes
 
 - Members have a `tier`: `Standard` or `Premium`.
 - `POST /members` accepts an optional `tier`. When it is missing, the member is `Standard`.
-  An unknown tier value returns `400 Bad Request`.
+  An unknown tier value returns `400 Validation.General`.
 - `GET /members/{id}` returns `tier` (as a string, like the other enums).
 - New endpoint `PUT /members/{id}/tier` with body `{ "tier": "Premium" }`:
   - Success: `204 No Content`.
   - Unknown member: `404 Members.NotFound`.
-  - Unknown tier value: `400 Bad Request`.
+  - Unknown tier value: `400 Validation.General`.
 
-## Pricing
+## Loans
 
-- When a booking is created for a `Premium` member, `totalPrice` is the regular
-  price minus 20%, rounded to 2 decimal places (midpoint away from zero).
-  Round once, after applying the discount.
-- The discount is decided when the booking is created. Changing a member's tier
-  does not change the price of bookings they already have.
-- `Standard` members pay the regular price, exactly as today.
+- When a `Premium` member borrows, `dueAt` is `borrowedAt + 21 days`.
+- The period is decided when the loan is made. Changing a member's tier does
+  not change the due date of loans they already have.
+- `Standard` members get the standard 14-day period, exactly as today.
 
 Existing members in the database become `Standard`.

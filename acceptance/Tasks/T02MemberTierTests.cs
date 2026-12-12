@@ -8,111 +8,112 @@ namespace AcceptanceTests.Tasks;
 [Trait("Category", "T02")]
 public sealed class T02MemberTierTests(AppFactory factory) : ApiTest(factory)
 {
-    private sealed record TieredMemberDto(Guid Id, string Email, string Name, string Tier);
-
-    private async Task<Guid> RegisterWithTierAsync(string tier) =>
-        await ReadIdAsync(await Client.PostAsJsonAsync(
-            "members",
-            new { email = $"{Guid.NewGuid():N}@example.com", name = "Tiered", tier }));
-
-    private async Task<string> GetTierAsync(Guid memberId) =>
-        (await ReadOkAsync<TieredMemberDto>(await Client.GetAsync($"members/{memberId}"))).Tier;
+    public const int StandardLoanDays = 14;
+    public const int PremiumLoanDays = 21;
 
     [Fact]
-    public async Task Members_default_to_standard()
+    public async Task Members_default_to_standard_tier()
     {
         Guid memberId = await RegisterMemberAsync();
 
-        (await GetTierAsync(memberId)).ShouldBe("Standard");
+        (await ReadAsDictionaryAsync($"members/{memberId}"))["tier"].ShouldBe("Standard");
     }
 
     [Fact]
-    public async Task Members_can_register_as_premium()
+    public async Task Register_with_premium_tier_stores_it()
     {
-        Guid memberId = await RegisterWithTierAsync("Premium");
+        string email = $"{Guid.NewGuid():N}@example.com";
 
-        (await GetTierAsync(memberId)).ShouldBe("Premium");
+        HttpResponseMessage response = await Client.PostAsJsonAsync(
+            "members", new { email, name = "Premium Pat", tier = "Premium" });
+
+        Guid memberId = await ReadIdAsync(response);
+        (await ReadAsDictionaryAsync($"members/{memberId}"))["tier"].ShouldBe("Premium");
     }
 
     [Fact]
-    public async Task Register_with_unknown_tier_returns_400()
+    public async Task Register_with_unknown_tier_fails_validation()
     {
         HttpResponseMessage response = await Client.PostAsJsonAsync(
-            "members",
-            new { email = $"{Guid.NewGuid():N}@example.com", name = "Tiered", tier = "Platinum" });
+            "members", new { email = $"{Guid.NewGuid():N}@example.com", name = "X", tier = "Gold" });
 
-        await ShouldBeStatusAsync(response, HttpStatusCode.BadRequest);
+        await ShouldBeValidationErrorAsync(response);
     }
 
     [Fact]
-    public async Task Tier_can_be_changed()
+    public async Task Change_tier_endpoint_updates_tier()
     {
         Guid memberId = await RegisterMemberAsync();
 
-        HttpResponseMessage response = await Client.PutAsJsonAsync($"members/{memberId}/tier", new { tier = "Premium" });
+        HttpResponseMessage response = await Client.PutAsJsonAsync(
+            $"members/{memberId}/tier", new { tier = "Premium" });
 
         await ShouldBeStatusAsync(response, HttpStatusCode.NoContent);
-        (await GetTierAsync(memberId)).ShouldBe("Premium");
-
-        await Client.PutAsJsonAsync($"members/{memberId}/tier", new { tier = "Standard" });
-        (await GetTierAsync(memberId)).ShouldBe("Standard");
+        (await ReadAsDictionaryAsync($"members/{memberId}"))["tier"].ShouldBe("Premium");
     }
 
     [Fact]
-    public async Task Change_tier_of_unknown_member_returns_404()
+    public async Task Change_tier_unknown_member_returns_404()
     {
-        HttpResponseMessage response = await Client.PutAsJsonAsync($"members/{Guid.NewGuid()}/tier", new { tier = "Premium" });
+        HttpResponseMessage response = await Client.PutAsJsonAsync(
+            $"members/{Guid.NewGuid()}/tier", new { tier = "Premium" });
 
         await ShouldBeProblemAsync(response, HttpStatusCode.NotFound, "Members.NotFound");
     }
 
     [Fact]
-    public async Task Change_to_unknown_tier_returns_400()
+    public async Task Change_tier_unknown_value_fails_validation()
     {
         Guid memberId = await RegisterMemberAsync();
 
-        HttpResponseMessage response = await Client.PutAsJsonAsync($"members/{memberId}/tier", new { tier = "Gold" });
+        HttpResponseMessage response = await Client.PutAsJsonAsync(
+            $"members/{memberId}/tier", new { tier = "Gold" });
 
-        await ShouldBeStatusAsync(response, HttpStatusCode.BadRequest);
-        (await GetTierAsync(memberId)).ShouldBe("Standard");
-    }
-
-    [Theory]
-    [InlineData(40, 60, 32)]       // 40.00 regular -> 32.00
-    [InlineData(33.33, 90, 40.00)] // 49.995 regular -> 39.996 -> 40.00 (round once, after the discount)
-    [InlineData(12.25, 30, 4.90)]  // 6.125 regular -> 4.90
-    public async Task Premium_members_pay_20_percent_less(double rate, int minutes, double expected)
-    {
-        Guid roomId = await CreateRoomAsync(hourlyRate: decimal.Round((decimal)rate, 2));
-        Guid memberId = await RegisterWithTierAsync("Premium");
-
-        Guid bookingId = await CreateBookingAsync(roomId, memberId, At(2, 9), At(2, 9).AddMinutes(minutes));
-
-        (await GetBookingAsync(bookingId)).TotalPrice.ShouldBe(decimal.Round((decimal)expected, 2));
+        await ShouldBeValidationErrorAsync(response);
     }
 
     [Fact]
-    public async Task Standard_members_pay_the_regular_price()
+    public async Task Premium_member_borrows_for_21_days()
     {
-        Guid roomId = await CreateRoomAsync(hourlyRate: 33.33m);
+        Guid bookId = await AddBookAsync();
+        HttpResponseMessage created = await Client.PostAsJsonAsync(
+            "members", new { email = $"{Guid.NewGuid():N}@example.com", name = "Premium", tier = "Premium" });
+        Guid memberId = await ReadIdAsync(created);
+        Clock.SetUtcNow(At(1, 9));
 
-        Guid bookingId = await CreateBookingAsync(roomId, await RegisterWithTierAsync("Standard"), At(2, 9), At(2, 10, 30));
+        Guid loanId = await BorrowAsync(bookId, memberId);
 
-        (await GetBookingAsync(bookingId)).TotalPrice.ShouldBe(50.00m);
+        (await GetLoanAsync(loanId)).DueAt.ShouldBe(At(22, 9)); // + 21 days
     }
 
     [Fact]
-    public async Task Changing_tier_does_not_reprice_existing_bookings()
+    public async Task Standard_member_still_borrows_for_14_days()
     {
-        Guid roomId = await CreateRoomAsync(hourlyRate: 50m);
+        Guid bookId = await AddBookAsync();
         Guid memberId = await RegisterMemberAsync();
-        Guid standardBooking = await CreateBookingAsync(roomId, memberId, At(2, 9), At(2, 10));
+        Clock.SetUtcNow(At(1, 9));
+
+        Guid loanId = await BorrowAsync(bookId, memberId);
+
+        (await GetLoanAsync(loanId)).DueAt.ShouldBe(At(15, 9)); // + 14 days
+    }
+
+    [Fact]
+    public async Task Tier_change_does_not_affect_existing_loans()
+    {
+        Guid bookId = await AddBookAsync();
+        Guid memberId = await RegisterMemberAsync();
+        Clock.SetUtcNow(At(1, 9));
+        Guid loanId = await BorrowAsync(bookId, memberId); // standard: due At(15, 9)
 
         await Client.PutAsJsonAsync($"members/{memberId}/tier", new { tier = "Premium" });
-        Guid premiumBooking = await CreateBookingAsync(roomId, memberId, At(3, 9), At(3, 10));
-        await Client.PutAsJsonAsync($"members/{memberId}/tier", new { tier = "Standard" });
 
-        (await GetBookingAsync(standardBooking)).TotalPrice.ShouldBe(50m);
-        (await GetBookingAsync(premiumBooking)).TotalPrice.ShouldBe(40m);
+        (await GetLoanAsync(loanId)).DueAt.ShouldBe(At(15, 9));
+    }
+
+    private async Task<Dictionary<string, object?>> ReadAsDictionaryAsync(string path)
+    {
+        HttpResponseMessage response = await Client.GetAsync(path);
+        return await ReadOkAsync<Dictionary<string, object?>>(response);
     }
 }

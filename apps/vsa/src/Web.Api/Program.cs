@@ -1,13 +1,13 @@
 using Microsoft.EntityFrameworkCore;
 using System.Text.Json.Serialization;
 using Web.Api;
-using Web.Api.Features.Bookings;
+using Web.Api.Features.Books;
+using Web.Api.Features.Loans;
 using Web.Api.Features.Members;
-using Web.Api.Features.Rooms;
 
 var builder = WebApplication.CreateBuilder(args);
 
-builder.Services.AddDbContext<BookingDbContext>(o => o.UseInMemoryDatabase("RoomBookings-Vsa"));
+builder.Services.AddDbContext<LibraryDbContext>(o => o.UseInMemoryDatabase("Library-Vsa"));
 builder.Services.AddMediatR(cfg => cfg.RegisterServicesFromAssembly(typeof(Program).Assembly));
 builder.Services.AddSingleton<TimeProvider>(TimeProvider.System);
 builder.Services.AddExceptionHandler<AppExceptionHandler>();
@@ -20,20 +20,19 @@ var app = builder.Build();
 
 app.UseExceptionHandler();
 
-app.MapCreateRoom();
-app.MapListRooms();
-app.MapGetRoom();
-app.MapUpdateRoom();
-app.MapDeactivateRoom();
-app.MapGetAvailability();
+app.MapCreateBook();
+app.MapListBooks();
+app.MapGetBook();
+app.MapUpdateBook();
+app.MapDeactivateBook();
 
 app.MapRegisterMember();
 app.MapGetMember();
-app.MapGetMemberBookings();
+app.MapGetMemberLoans();
 
-app.MapCreateBooking();
-app.MapGetBooking();
-app.MapCancelBooking();
+app.MapBorrow();
+app.MapGetLoan();
+app.MapReturnLoan();
 
 app.Run();
 

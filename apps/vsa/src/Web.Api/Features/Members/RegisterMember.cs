@@ -5,7 +5,7 @@ namespace Web.Api.Features.Members;
 
 public sealed record RegisterMemberCommand(string Email, string Name) : IRequest<Guid>;
 
-public sealed class RegisterMemberHandler(BookingDbContext db) : IRequestHandler<RegisterMemberCommand, Guid>
+public sealed class RegisterMemberHandler(LibraryDbContext db) : IRequestHandler<RegisterMemberCommand, Guid>
 {
     public async Task<Guid> Handle(RegisterMemberCommand request, CancellationToken cancellationToken)
     {

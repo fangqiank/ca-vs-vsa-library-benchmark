@@ -5,9 +5,9 @@ namespace CleanArch.Application;
 
 public interface IApplicationDbContext
 {
-    DbSet<Room> Rooms { get; }
+    DbSet<Book> Books { get; }
     DbSet<Member> Members { get; }
-    DbSet<Booking> Bookings { get; }
+    DbSet<Loan> Loans { get; }
 
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
 }

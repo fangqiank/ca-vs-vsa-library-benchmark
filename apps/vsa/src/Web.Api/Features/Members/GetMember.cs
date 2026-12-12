@@ -11,7 +11,7 @@ public static class MemberMapper
 
 public sealed record GetMemberQuery(Guid MemberId) : IRequest<MemberResponse>;
 
-public sealed class GetMemberHandler(BookingDbContext db) : IRequestHandler<GetMemberQuery, MemberResponse>
+public sealed class GetMemberHandler(LibraryDbContext db) : IRequestHandler<GetMemberQuery, MemberResponse>
 {
     public async Task<MemberResponse> Handle(GetMemberQuery request, CancellationToken cancellationToken)
     {

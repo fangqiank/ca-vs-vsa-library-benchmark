@@ -9,7 +9,7 @@ namespace AcceptanceTests.Infrastructure;
 [Collection(nameof(AppCollection))]
 public abstract class ApiTest
 {
-    /// <summary>"Now" at the start of every test. Bookings are made on the days after it.</summary>
+    /// <summary>"Now" at the start of every test. Loans are made on the days after it.</summary>
     public static readonly DateTimeOffset Epoch = new(2030, 1, 1, 0, 0, 0, TimeSpan.Zero);
 
     protected static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
@@ -33,19 +33,19 @@ public abstract class ApiTest
 
     protected static string Unique(string prefix) => $"{prefix}-{Guid.NewGuid():N}";
 
-    // ---------- Rooms ----------
+    // ---------- Books ----------
 
-    protected async Task<Guid> CreateRoomAsync(int capacity = 10, decimal hourlyRate = 50m, string? name = null)
+    protected async Task<Guid> AddBookAsync(int copies = 3, decimal dailyLateFee = 0.50m, string? title = null, string author = "Author")
     {
         HttpResponseMessage response = await Client.PostAsJsonAsync(
-            "rooms",
-            new { name = name ?? Unique("Room"), capacity, hourlyRate });
+            "books",
+            new { title = title ?? Unique("Book"), author, copies, dailyLateFee });
 
         return await ReadIdAsync(response);
     }
 
-    protected async Task<RoomDto> GetRoomAsync(Guid roomId) =>
-        await ReadOkAsync<RoomDto>(await Client.GetAsync($"rooms/{roomId}"));
+    protected async Task<BookDto> GetBookAsync(Guid bookId) =>
+        await ReadOkAsync<BookDto>(await Client.GetAsync($"books/{bookId}"));
 
     // ---------- Members ----------
 
@@ -58,26 +58,22 @@ public abstract class ApiTest
         return await ReadIdAsync(response);
     }
 
-    // ---------- Bookings ----------
+    // ---------- Loans ----------
 
-    protected Task<HttpResponseMessage> PostBookingAsync(
-        Guid roomId,
-        Guid memberId,
-        DateTime start,
-        DateTime end,
-        int attendees = 2) =>
-        Client.PostAsJsonAsync("bookings", new { roomId, memberId, start, end, attendees });
+    protected async Task<Guid> BorrowAsync(Guid bookId, Guid memberId)
+    {
+        HttpResponseMessage response = await Client.PostAsJsonAsync("loans", new { bookId, memberId });
+        return await ReadIdAsync(response);
+    }
 
-    protected async Task<Guid> CreateBookingAsync(
-        Guid roomId,
-        Guid memberId,
-        DateTime start,
-        DateTime end,
-        int attendees = 2) =>
-        await ReadIdAsync(await PostBookingAsync(roomId, memberId, start, end, attendees));
+    protected async Task<HttpResponseMessage> PostBorrowAsync(Guid bookId, Guid memberId) =>
+        await Client.PostAsJsonAsync("loans", new { bookId, memberId });
 
-    protected async Task<BookingDto> GetBookingAsync(Guid bookingId) =>
-        await ReadOkAsync<BookingDto>(await Client.GetAsync($"bookings/{bookingId}"));
+    protected async Task<LoanDto> GetLoanAsync(Guid loanId) =>
+        await ReadOkAsync<LoanDto>(await Client.GetAsync($"loans/{loanId}"));
+
+    protected async Task<HttpResponseMessage> ReturnLoanAsync(Guid loanId) =>
+        await Client.PostAsync($"loans/{loanId}/return", null);
 
     // ---------- Assertions ----------
 

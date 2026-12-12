@@ -26,8 +26,7 @@ public sealed class MemberTests(AppFactory factory) : ApiTest(factory)
         await RegisterMemberAsync(email);
 
         HttpResponseMessage response = await Client.PostAsJsonAsync(
-            "members",
-            new { email = email.ToUpperInvariant(), name = "Copycat" });
+            "members", new { email = email.ToUpperInvariant(), name = "Copycat" });
 
         await ShouldBeProblemAsync(response, HttpStatusCode.Conflict, "Members.EmailNotUnique");
     }

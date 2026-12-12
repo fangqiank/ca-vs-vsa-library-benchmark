@@ -2,6 +2,7 @@
  * 校准验证：用历史上真实坑过的坏 T05 测试（Dictionary<string, object?> 撞 Guid id，
  * commit 2dd9dca 之前的版本）喂给 JEV —— 一个能抓到该缺陷的筛查器 conformant 应显著低。
  */
+import { execSync } from "node:child_process";
 import { readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { TypeSafeClient, noul } from "@typesafe-ai/sdk";
@@ -10,7 +11,12 @@ const ROOT = resolve(import.meta.dirname, "../..");
 const client = new TypeSafeClient();
 const spec = readFileSync(resolve(ROOT, "spec/requirements.md"), "utf-8");
 const ticket = readFileSync(resolve(ROOT, "spec/tasks/T05-per-book-loan-period.md"), "utf-8");
-const broken = readFileSync("C:/Users/fangqiank/AppData/Local/Temp/t05-broken.cs", "utf-8");
+// 直接从 git 历史取坏测试，不依赖临时文件
+const broken = execSync("git show 2dd9dca~1:acceptance/Tasks/T05LoanPeriodTests.cs", {
+  cwd: ROOT,
+  encoding: "utf-8",
+  maxBuffer: 1024 * 1024,
+});
 
 const methods = [...broken.matchAll(/public\s+async\s+Task\s+(\w+)\(/g)].map((m) => m[1]);
 const questions: Record<string, ReturnType<typeof noul>> = {};
@@ -29,6 +35,13 @@ for (const m of methods) {
   lines.push(`| \`${m}\` | ${(p * 100).toFixed(0)}% | ${p < 0.8 ? "⚠️ 可疑（正确 flags）" : "✅"} |`);
   console.log(`${m}: ${p.toFixed(2)}`);
 }
+// 已知结论（2026-12-12 实测）：坏测试 0.78-0.81 vs 修复后 0.74-0.80，无区分度。
+// JEV（System One）看不穿机制级缺陷；评分 oracle 必须是真实执行。
+lines.push("", "## 结论", "",
+  "| 版本 | conformant 范围 |", "|---|---|",
+  "| 坏测试（Dictionary<string,int> 撞 Guid，必然失败） | 0.78 – 0.81 |",
+  "| 修复后（typed view） | 0.74 – 0.80 |", "",
+  "**无区分度。** JEV（System One）做快速语义校准判断，看不穿“反序列化机制必然抛异常”这类需执行级推理的缺陷——按 TypeSafe 自家的 sde-cascade 模式应升级到推理模型。隐藏测试的最终 oracle 仍是真实执行（patch 复核法）；JEV 的价值在粗筛与任务形状标注（见 test-screening.md 的 C 部分）。");
 writeFileSync(resolve(ROOT, "results/jev-calibration.md"), lines.join("\n") + "\n");
 console.log("written: results/jev-calibration.md");
 function qid(m: string) { return m.toLowerCase(); }

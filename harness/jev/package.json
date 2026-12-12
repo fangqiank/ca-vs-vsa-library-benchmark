@@ -4,7 +4,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "screen": "tsx --env-file=E:/myProj/TypeScript/JevDemo/.env screen.ts"
+    "screen": "tsx --env-file=.env screen.ts",
+    "validate": "tsx --env-file=.env validate.ts"
   },
   "dependencies": {
     "@typesafe-ai/sdk": "^0.6.0"

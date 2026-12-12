@@ -111,9 +111,9 @@ public sealed class T02MemberTierTests(AppFactory factory) : ApiTest(factory)
         (await GetLoanAsync(loanId)).DueAt.ShouldBe(At(15, 9));
     }
 
-    private async Task<Dictionary<string, object?>> ReadAsDictionaryAsync(string path)
+    private async Task<Dictionary<string, string>> ReadAsDictionaryAsync(string path)
     {
         HttpResponseMessage response = await Client.GetAsync(path);
-        return await ReadOkAsync<Dictionary<string, object?>>(response);
+        return await ReadOkAsync<Dictionary<string, string>>(response);
     }
 }

@@ -172,7 +172,6 @@ $summary = $ok | Group-Object Arch | ForEach-Object {
     AvgDurationSec  = [math]::Round(($_.Group | Measure-Object DurationSec -Average).Average, 1)
     AvgOutputTokens = [math]::Round(($_.Group | Measure-Object OutputTokens -Average).Average, 0)
     AvgTurns        = [math]::Round(($_.Group | Measure-Object NumTurns -Average).Average, 1)
-    AvgFilesChanged = [math]::Round(($_.Group | Measure-Object FilesChanged -Average).Average, 1)
   }
 }
 $summary | Format-Table -AutoSize
@@ -184,8 +183,7 @@ if ($summary.Count -eq 2) {
   foreach ($m in @(
     @{ Label = "Cost  "; Get = { param($s) $s.AvgCostUsd } },
     @{ Label = "Time  "; Get = { param($s) $s.AvgDurationSec } },
-    @{ Label = "Tokens"; Get = { param($s) $s.AvgOutputTokens } },
-    @{ Label = "Files "; Get = { param($s) $s.AvgFilesChanged } }
+    @{ Label = "Tokens"; Get = { param($s) $s.AvgOutputTokens } }
   )) {
     $a = & $m.Get $ca
     $b = & $m.Get $vs

@@ -107,11 +107,24 @@ foreach ($arch in $archMap.Keys) {
         $claudeArgs = @("-p", $prompt, "--output-format", "json")
         if ($Model)     { $claudeArgs += @("--model", $Model) }
         if ($ExtraArgs) { $claudeArgs += (($ExtraArgs -split "\s+") | Where-Object { $_ }) }
-        $raw = (& claude @claudeArgs 2>&1 | Out-String).Trim()
+        # EAP=Continue: PS 5.1 turns native stderr into a terminating error otherwise.
+        # Stdout only - 2>&1 would wrap stderr lines as ErrorRecords and corrupt the JSON.
+        $prevEap = $ErrorActionPreference
+        $ErrorActionPreference = "Continue"
+        $raw = (& claude @claudeArgs | Out-String).Trim()
+        $ErrorActionPreference = $prevEap
+        if ($LASTEXITCODE -ne 0) {
+          Write-Warning "  claude exited with code $LASTEXITCODE"
+        }
       }
       finally { Pop-Location }
 
       try {
+        if (-not $raw.StartsWith("{")) {
+          # stderr text may have leaked into the stream; keep the last JSON-looking line
+          $jsonLine = ($raw -split "`r?`n") | Where-Object { $_.Trim().StartsWith("{") } | Select-Object -Last 1
+          if ($jsonLine) { $raw = $jsonLine.Trim() }
+        }
         $r = $raw | ConvertFrom-Json
         $row.CostUsd      = [math]::Round($r.total_cost_usd, 4)
         $row.NumTurns     = $r.num_turns

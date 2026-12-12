@@ -1,0 +1,1 @@
+Add a use case to reschedule a booking: POST /bookings/{id}/reschedule with a new StartUtc in the body. A cancelled booking cannot be rescheduled (409). Unknown booking (404).

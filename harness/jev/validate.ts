@@ -1,6 +1,7 @@
 /**
- * 校准验证：用历史上真实坑过的坏 T05 测试（Dictionary<string, object?> 撞 Guid id，
- * commit 2dd9dca 之前的版本）喂给 JEV —— 一个能抓到该缺陷的筛查器 conformant 应显著低。
+ * 校准验证：用历史上真实坑过的坏 T05 测试（2dd9dca~1：`Dictionary<string, object?>`
+ * 取出 JsonElement，与 C# 原语永不相等 → 断言必败）喂给 JEV ——
+ * 一个能抓到该缺陷的筛查器 conformant 应显著低。
  */
 import { execSync } from "node:child_process";
 import { readFileSync, writeFileSync } from "node:fs";
@@ -27,21 +28,21 @@ for (const m of methods) {
 }
 const res = await client.systemOne({ state: { spec, ticket, testFile: broken }, questions });
 const lines: string[] = ["# JEV 校准验证：历史坏测试（2dd9dca~1 的 T05）", "",
-  "该版本含真实缺陷：4 个 CRUD 测试把整本图书响应反序列化为 `Dictionary<string, int>`，撞上 Guid id 必然抛异常——无实现能通过。", "",
-  "| 测试 | JEV 规格一致性 P(yes) | 判定 |", "|---|---|---|"];
+  "该版本含真实缺陷：4 个 CRUD 测试把整本图书响应反序列化为 `Dictionary<string, object?>`，取值是 JsonElement，与 C# 原语永不相等——断言必然失败，无实现能通过。", "",
+  "| 测试 | JEV 规格一致性 P(yes) | 判定（阈值 0.8） |", "|---|---|---|"];
 for (const m of methods) {
   const a = res.answers[qid(m)];
   const p = a?.noul ?? -1;
-  lines.push(`| \`${m}\` | ${(p * 100).toFixed(0)}% | ${p < 0.8 ? "⚠️ 可疑（正确 flags）" : "✅"} |`);
+  lines.push(`| \`${m}\` | ${(p * 100).toFixed(0)}% | ${p < 0.8 ? "⚠️ 可疑" : "✅（超阈值，漏报）"} |`);
   console.log(`${m}: ${p.toFixed(2)}`);
 }
-// 已知结论（2026-12-12 实测）：坏测试 0.78-0.81 vs 修复后 0.74-0.80，无区分度。
+// 已知结论（2026-12-12 实测）：坏测试 0.78-0.81 vs 修复后 0.74-0.78，无区分度。
 // JEV（System One）看不穿机制级缺陷；评分 oracle 必须是真实执行。
 lines.push("", "## 结论", "",
   "| 版本 | conformant 范围 |", "|---|---|",
-  "| 坏测试（Dictionary<string,int> 撞 Guid，必然失败） | 0.78 – 0.81 |",
-  "| 修复后（typed view） | 0.74 – 0.80 |", "",
-  "**无区分度。** JEV（System One）做快速语义校准判断，看不穿“反序列化机制必然抛异常”这类需执行级推理的缺陷——按 TypeSafe 自家的 sde-cascade 模式应升级到推理模型。隐藏测试的最终 oracle 仍是真实执行（patch 复核法）；JEV 的价值在粗筛与任务形状标注（见 test-screening.md 的 C 部分）。");
+  "| 坏测试（object? + JsonElement≠原语，断言必败） | 0.78 – 0.81 |",
+  "| 修复后（typed view，2026-12-12 筛查实测） | 0.74 – 0.78 |", "",
+  "**无区分度。** JEV（System One）做快速语义校准判断，看不穿“断言层面必然失败”这类需执行级推理的机制缺陷——按 TypeSafe 自家的 sde-cascade 模式应升级到推理模型。隐藏测试的最终 oracle 仍是真实执行（patch 复核法）；JEV 的价值在粗筛与任务形状标注（见 test-screening.md 的 C 部分）。");
 writeFileSync(resolve(ROOT, "results/jev-calibration.md"), lines.join("\n") + "\n");
 console.log("written: results/jev-calibration.md");
 function qid(m: string) { return m.toLowerCase(); }

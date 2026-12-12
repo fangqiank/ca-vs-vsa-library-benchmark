@@ -1,14 +1,14 @@
 /**
- * JEV 筛查：A) 隐藏测试 vs 规格一致性  B) 任务形状标注
+ * JEV 筛查：A) 隐藏测试 vs 规格一致性  C) 任务形状标注
  *
  * A: 对 acceptance/Tasks/ 的 5 个测试文件，每个测试方法问 2 个 Noul：
- *    - specConformant: 严格按规格实现的正确应用能否通过该测试？
- *    - precond:     该测试是否只依赖一条规格规则？
+ *    - conformant: 严格按规格+任务票实现的正确应用能否通过该测试？
+ *    - precond:    测试前置条件在规格+任务票下是否可实现（含响应形状可匹配）？
  *    可疑（概率 < 0.8）的测试列入人工复核。
  *
  * C: 对 5 个任务票各问一个 Choice：任务形状。
  *
- * 运行：npm install && npm run screen（需 TYPESAFE_API_KEY，由 JevDemo/.env 提供）
+ * 运行：npm install && npm run screen（需 harness/jev/.env 提供 TYPESAFE_API_KEY）
  */
 import { readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
@@ -118,11 +118,11 @@ const md = `# JEV 筛查报告（System One 模型，类型化判断 + 校准概
 
 可疑判定阈值：任一维度概率 < 80%。
 
-${allRows.length ? "| 任务 | 测试 | 规格一致性 | 单规则性 | 置信度 | 结论 |\n|---|---|---|---|---|---|\n" + allRows.join("\n") : "（无）"}
+${allRows.length ? "| 任务 | 测试 | 规格一致性 | 前置条件 | 置信度 | 结论 |\n|---|---|---|---|---|---|\n" + allRows.join("\n") : "（无）"}
 
 ### 可疑测试（需人工复核）
 
-${suspectRows.length ? suspectRows.join("\n") : "**无** —— 全部 31 个隐藏测试通过一致性筛查。"}
+${suspectRows.length ? suspectRows.join("\n") : `**无** —— 全部 ${allRows.length} 个隐藏测试通过一致性筛查。`}
 
 ## C) 任务形状标注（脚注 2 的模型背书）
 
@@ -137,6 +137,14 @@ ${shapeRows.join("\n")}
 - 状态：spec/requirements.md + 任务票 + 测试源码；问题定义完全内联在 instructions 里（Jev 无状态、问题 ID 不发给模型）
 - 阈值 80% 是先验取值，用于筛出值得人工看一眼的测试，不是真值判定
 - JEV 输出的是校准判断，不替代确定性评分（隐藏测试执行仍是最终 oracle）
+
+## 校准验证与能力边界（必读）
+
+用历史真实坏测试（2dd9dca~1 的 T05，`Dictionary<string, object?>` 撞 Guid id）做了校准验证：**JEV conformant 无区分度**（坏 0.78-0.81 vs 修 0.74-0.80），详见 jev-calibration.md。
+
+因此本筛查的定位是：
+- ✅ **有效的**：粗粒度语义一致性观感、C 部分任务形状标注（5/5 命中后续 5 轮成本梯度的人工解读）
+- ❌ **无效的**：机制级测试缺陷检测（需推理模型或真实执行）；T02/T05 的 precond 温热（0.65-0.76）是任务票引入基础规格外新概念的系统性信号，不是测试缺陷
 `;
 writeFileSync(resolve(ROOT, "results/test-screening.md"), md);
 console.log("\nwritten: results/test-screening.md");

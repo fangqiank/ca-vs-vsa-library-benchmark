@@ -4,9 +4,9 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Purpose
 
-Benchmark demo comparing **Clean Architecture** vs **Vertical Slice Architecture** for AI coding agents. It mirrors the layout of Milan Jovanović's `ca-vs-vsa-agent-benchmark` repo (local copy: `E:\dotnetcore\ca-vs-vsa-agent-benchmark-main`), implements the same baseline spec (`spec/requirements.md`: rooms / members / bookings), and is driven by **the author's own harness** (`bench.cs`) — this repo only provides compatible `apps/`, `spec/`, and `acceptance/`.
+Benchmark demo comparing **Clean Architecture** vs **Vertical Slice Architecture** for AI coding agents. It mirrors the layout of Milan Jovanović's `ca-vs-vsa-agent-benchmark` repo (local copy: `E:\dotnetcore\ca-vs-vsa-agent-benchmark-main`), implements a library-lending baseline spec (`spec/requirements.md`: books / members / loans), and is driven by **the author's own harness** (`bench.cs`) — this repo only provides compatible `apps/`, `spec/`, and `acceptance/`.
 
-Both apps implement the same spec and pass the 77-test baseline acceptance suite. Both ship the same seeded overlap bug (back-to-back bookings rejected) so task T03 has something to fix — this is intentional, do not "fix" it outside of a T03 run.
+Both apps implement the same spec and pass the 50-test baseline acceptance suite. Both ship the same seeded defect: `LendingPolicy.ExceedsCopies` uses `>` instead of `>=`, letting members borrow more copies than a book owns — task T03 has something to fix. This is intentional, do not "fix" it outside of a T03 run.
 
 ## Layout
 
@@ -20,7 +20,7 @@ acceptance/   xUnit black-box HTTP tests; Baseline/ visible, Tasks/ hidden per-t
 Conventions per app are in `apps/<arch>/AGENTS.md` (CLAUDE.md there just points to it). Notable shared decisions:
 
 - **CQRS with MediatR 12.5.0** (Apache-2.0; v13+ is commercially licensed — do not upgrade) in BOTH apps; endpoints inject `IMediator`.
-- **Errors as exceptions** — `NotFoundAppException` / `ConflictAppException` / `BusinessRuleAppException` / `ValidationAppException` mapped to RFC 9457 ProblemDetails (title = error code, e.g. `Bookings.Overlap`).
+- **Errors as exceptions** — `NotFoundAppException` / `ConflictAppException` / `BusinessRuleAppException` / `ValidationAppException` mapped to RFC 9457 ProblemDetails (title = error code, e.g. `Loans.NoCopiesAvailable`).
 - **EF Core InMemory** (11.0.*), no migrations, no Docker; time always from the DI `TimeProvider` (the acceptance fixture replaces it with a settable `TestClock`).
 - net11.0 targets, built with the installed .NET 11 SDK.
 
@@ -38,7 +38,7 @@ dotnet run E:\dotnetcore\ca-vs-vsa-agent-benchmark-main\harness\bench.cs -- run 
 # dry run (no agent, free):   ... run --task T03 --dry-run --root <this repo>
 ```
 
-Grading = build exit 0 + `--filter "Category=Baseline|Category=<TASK>"` TRX: correct only when baseline tests AND that task's hidden tests all pass. Results land in `results/` (gitignored).
+Grading = build exit 0 + `--filter "Category=Baseline|Category=<TASK>"` TRX: correct only when baseline tests AND that task's hidden tests all pass. Results land in `results/` (gitignored; only comparison/screening reports are tracked).
 
 ## Task workflow (benchmark tickets)
 

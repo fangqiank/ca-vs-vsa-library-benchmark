@@ -491,3 +491,9 @@ harness/results/
 
 # bench harness results
 /results/
+
+# but keep the three committed comparison/screening reports
+!results/comparison.md
+!results/**/comparison.md
+!results/test-screening.md
+!results/jev-calibration.md

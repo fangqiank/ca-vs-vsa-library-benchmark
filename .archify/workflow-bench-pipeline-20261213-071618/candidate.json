@@ -3,46 +3,224 @@
   "diagram_type": "workflow",
   "meta": {
     "title": "CA vs VSA 基准流水线",
-    "subtitle": "作者 harness bench.cs · 5 任务 × 2 架构 × 5 轮 · 图书馆借阅域",
+    "subtitle": "作者 harness bench.cs · 5 任务 × 2 架构 × 5 轮 · 图书馆借阅域 · Wolverine 7 迁移后",
     "locale": "zh-CN",
     "quality_profile": "showcase",
     "output": ".archify/workflow-bench-pipeline-20261213-071618/bench-pipeline.html"
   },
   "lanes": [
-    { "id": "inputs", "label": "规格与任务票" },
-    { "id": "harness", "label": "bench.cs Harness" },
-    { "id": "agent", "label": "Agent 会话" },
-    { "id": "quality", "label": "质量与恢复", "variant": "exception" },
-    { "id": "outputs", "label": "结果与报告" }
+    {
+      "id": "inputs",
+      "label": "规格与任务票"
+    },
+    {
+      "id": "harness",
+      "label": "bench.cs Harness"
+    },
+    {
+      "id": "agent",
+      "label": "Agent 会话"
+    },
+    {
+      "id": "quality",
+      "label": "质量与恢复",
+      "variant": "exception"
+    },
+    {
+      "id": "outputs",
+      "label": "结果与报告"
+    }
   ],
   "phases": [
-    { "id": "prep", "label": "准备", "fromCol": 0, "toCol": 1 },
-    { "id": "run", "label": "无头会话", "fromCol": 2, "toCol": 3, "variant": "emphasis" },
-    { "id": "score", "label": "评分与报告", "fromCol": 4, "toCol": 5, "variant": "dashed" }
+    {
+      "id": "prep",
+      "label": "准备",
+      "fromCol": 0,
+      "toCol": 1
+    },
+    {
+      "id": "run",
+      "label": "无头会话",
+      "fromCol": 2,
+      "toCol": 3,
+      "variant": "emphasis"
+    },
+    {
+      "id": "score",
+      "label": "评分与报告",
+      "fromCol": 4,
+      "toCol": 5,
+      "variant": "dashed"
+    }
   ],
-  "mainPath": ["tickets", "prepare", "session", "grade", "report"],
+  "mainPath": [
+    "tickets",
+    "prepare",
+    "session",
+    "grade",
+    "report"
+  ],
   "nodes": [
-    { "id": "spec", "lane": "inputs", "col": 0, "type": "database", "label": "requirements.md", "sublabel": "共享规格 · 基线契约", "width": 132 },
-    { "id": "tickets", "lane": "inputs", "col": 1, "type": "database", "label": "任务票 T01–T05", "sublabel": "逐字交给 agent", "width": 132 },
-    { "id": "prepare", "lane": "harness", "col": 1, "type": "backend", "label": "Workspace Prep", "sublabel": "复制 app · 基线测试 · git 基线", "tag": "零警告门槛", "width": 132 },
-    { "id": "session", "lane": "agent", "col": 2, "type": "messagebus", "label": "claude -p 会话", "sublabel": "改代码 → changes.patch", "tag": "隐藏测试不可见", "width": 132 },
-    { "id": "infrafail", "lane": "quality", "col": 3, "type": "security", "label": "路由故障会话", "sublabel": "unrecognized_model · 成本 0", "width": 132 },
-    { "id": "rerun", "lane": "quality", "col": 4, "type": "messagebus", "label": "补跑", "sublabel": "同参数重入队", "width": 132 },
-    { "id": "testbug", "lane": "quality", "col": 5, "type": "security", "label": "假阴性复核", "sublabel": "patch 复核修正 oracle", "tag": "3 次历史假阴性", "width": 132 },
-    { "id": "grade", "lane": "harness", "col": 4, "type": "backend", "label": "Grader", "sublabel": "构建 + TRX 评分", "tag": "基线 50/50 门槛", "width": 132 },
-    { "id": "report", "lane": "outputs", "col": 5, "type": "database", "label": "results/<runId>/", "sublabel": "runs.csv · comparison.md", "width": 132 }
+    {
+      "id": "spec",
+      "lane": "inputs",
+      "col": 0,
+      "type": "database",
+      "label": "requirements.md",
+      "sublabel": "共享规格 · 基线契约",
+      "width": 132
+    },
+    {
+      "id": "tickets",
+      "lane": "inputs",
+      "col": 1,
+      "type": "database",
+      "label": "任务票 T01–T05",
+      "sublabel": "逐字交给 agent",
+      "width": 132
+    },
+    {
+      "id": "prepare",
+      "lane": "harness",
+      "col": 1,
+      "type": "backend",
+      "label": "Workspace Prep",
+      "sublabel": "复制 app · 基线测试 · git 基线",
+      "tag": "零警告门槛",
+      "width": 132
+    },
+    {
+      "id": "session",
+      "lane": "agent",
+      "col": 2,
+      "type": "messagebus",
+      "label": "claude -p 会话",
+      "sublabel": "改代码 → changes.patch",
+      "tag": "隐藏测试不可见",
+      "width": 132
+    },
+    {
+      "id": "infrafail",
+      "lane": "quality",
+      "col": 3,
+      "type": "security",
+      "label": "路由故障会话",
+      "sublabel": "unrecognized_model · 成本 0",
+      "width": 132
+    },
+    {
+      "id": "rerun",
+      "lane": "quality",
+      "col": 4,
+      "type": "messagebus",
+      "label": "补跑",
+      "sublabel": "同参数重入队",
+      "width": 132
+    },
+    {
+      "id": "testbug",
+      "lane": "quality",
+      "col": 5,
+      "type": "security",
+      "label": "假阴性复核",
+      "sublabel": "patch 复核修正 oracle",
+      "tag": "3 次历史假阴性",
+      "width": 132
+    },
+    {
+      "id": "grade",
+      "lane": "harness",
+      "col": 4,
+      "type": "backend",
+      "label": "Grader",
+      "sublabel": "构建 + TRX 评分",
+      "tag": "基线 50/50 门槛",
+      "width": 132
+    },
+    {
+      "id": "report",
+      "lane": "outputs",
+      "col": 5,
+      "type": "database",
+      "label": "results/<runId>/",
+      "sublabel": "runs.csv · comparison.md",
+      "width": 132
+    }
   ],
   "edges": [
-    { "id": "spec-prepare", "from": "spec", "to": "prepare", "label": "基线测试随工作区复制", "variant": "dashed" },
-    { "id": "tickets-prepare", "from": "tickets", "to": "prepare", "label": "任务票", "variant": "default" },
-    { "id": "prepare-session", "from": "prepare", "to": "session", "label": "干净 workspace", "variant": "emphasis" },
-    { "id": "session-grade", "from": "session", "to": "grade", "label": "changes.patch", "variant": "emphasis" },
-    { "id": "session-infra", "from": "session", "to": "infrafail", "label": "会话崩溃", "variant": "security", "role": "error" },
-    { "id": "infra-rerun", "from": "infrafail", "to": "rerun", "label": "成本 0 作废", "variant": "dashed", "role": "branch" },
-    { "id": "rerun-session", "from": "rerun", "to": "session", "variant": "dashed", "role": "return" },
-    { "id": "grade-testbug", "from": "grade", "to": "testbug", "label": "判定可疑", "variant": "security", "role": "error" },
-    { "id": "testbug-report", "from": "testbug", "to": "report", "label": "修正后重判", "variant": "dashed" },
-    { "id": "grade-report", "from": "grade", "to": "report", "label": "均值 ± 波动", "variant": "emphasis" }
+    {
+      "id": "spec-prepare",
+      "from": "spec",
+      "to": "prepare",
+      "label": "基线测试随工作区复制",
+      "variant": "dashed"
+    },
+    {
+      "id": "tickets-prepare",
+      "from": "tickets",
+      "to": "prepare",
+      "label": "任务票",
+      "variant": "default"
+    },
+    {
+      "id": "prepare-session",
+      "from": "prepare",
+      "to": "session",
+      "label": "干净 workspace",
+      "variant": "emphasis"
+    },
+    {
+      "id": "session-grade",
+      "from": "session",
+      "to": "grade",
+      "label": "changes.patch",
+      "variant": "emphasis"
+    },
+    {
+      "id": "session-infra",
+      "from": "session",
+      "to": "infrafail",
+      "label": "会话崩溃",
+      "variant": "security",
+      "role": "error"
+    },
+    {
+      "id": "infra-rerun",
+      "from": "infrafail",
+      "to": "rerun",
+      "label": "成本 0 作废",
+      "variant": "dashed",
+      "role": "branch"
+    },
+    {
+      "id": "rerun-session",
+      "from": "rerun",
+      "to": "session",
+      "variant": "dashed",
+      "role": "return"
+    },
+    {
+      "id": "grade-testbug",
+      "from": "grade",
+      "to": "testbug",
+      "label": "判定可疑",
+      "variant": "security",
+      "role": "error"
+    },
+    {
+      "id": "testbug-report",
+      "from": "testbug",
+      "to": "report",
+      "label": "修正后重判",
+      "variant": "dashed"
+    },
+    {
+      "id": "grade-report",
+      "from": "grade",
+      "to": "report",
+      "label": "均值 ± 波动",
+      "variant": "emphasis"
+    }
   ],
   "cards": [
     {
@@ -59,6 +237,14 @@
       "items": [
         "GLM 路由瞬时故障曾作废 5 个会话 → 补跑恢复",
         "隐藏测试 3 次假阴性 → 用 patch 复核法修正 oracle"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "框架状态（2026-12-13）",
+      "items": [
+        "WolverineFx 7.0.2（MIT）替代 MediatR 12.5，两应用对称迁移",
+        "迁移后首轮重跑：6/6 有效会话全对，基线 50/50 两应用全绿"
       ]
     }
   ]

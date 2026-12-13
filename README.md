@@ -45,6 +45,7 @@ cd harness/jev && npm install && npm run screen   # 测试一致性 + 任务形�
 | **任务形状决定优势**：VSA 成本优势从纯切片 T01 -26% → T02 -16% → 单点修复 T03 -6% → 跨切片报表 T04 持平 → 多规则变更 T05 -12% | 5 轮分任务数据 |
 | **单轮结论不可靠（已量化）**：会话成本标准差 ≈ 均值 51%；同一任务三次测量给出 -24% / +6% / -12% 三个答案 | 同上 |
 | **评分器先于结论**：5 个隐藏测试出过 3 个假阴性（JsonElement 永不等于 C# 原语、一个测试违反两条规则、反序列化目标类型与响应形状不匹配）——基准测的首先是测试作者 | git log（测试修复提交） |
+| **Wolverine 迁移可行**：MediatR→Wolverine 7（MIT）对称迁移后单轮重跑，有效会话 6/7 全对（唯一失败是 VSA 一轮做 3/5 提前停，非框架问题），基线 50/50 两应用全绿；成本方向在 T01/T02 翻转为 CA 略胜——落在单轮噪声带内（σ≈均值 51%），不构成架构结论 | `results/20261213-072555/comparison.md` |
 | **JEV（TypeSafe System One）筛查**：任务形状标注 5/5 命中人工分析，独立佐证"任务偏科"脚注；但校准验证显示 JEV 抓不到机制级测试缺陷（坏测试 0.78-0.81 vs 修后 0.74-0.78，无区分度）——评分 oracle 必须是真实执行 | `results/test-screening.md` · `results/jev-calibration.md` |
 
 ## 对称性约定（两应用一致）
@@ -106,6 +107,7 @@ cd harness/jev && npm install && npm run screen   # test consistency + task shap
 | **Task shape decides the advantage**: VSA's cost edge fades from pure-slice T01 -26% → T02 -16% → single-fix T03 -6% → cross-slice report T04 ≈ 0 → multi-rule T05 -12% | per-task 5-round data |
 | **Single-round conclusions are unreliable (quantified)**: per-session cost SD ≈ 51% of the mean; the same task measured three times gave -24% / +6% / -12% | same |
 | **The grader comes before the conclusion**: 3 of 5 hidden tests had false negatives (JsonElement never equals a C# primitive, one test breaking two rules, deserialization target not matching the response shape) — a benchmark first tests its test author | git log (test-fix commits) |
+| **Wolverine migration is viable**: after the symmetric MediatR→Wolverine 7 (MIT) migration, a single-round rerun scored 6/7 valid sessions correct (the only miss was VSA stopping at 3/5 mid-task, not a framework issue) with both apps green on the 50-test baseline; cost direction flipped to CA slightly ahead on T01/T02 — within the single-round noise band (σ ≈ 51% of mean), not an architecture conclusion | `results/20261213-072555/comparison.md` |
 | **JEV (TypeSafe System One) screening**: task-shape labels matched the manual analysis 5/5, independently supporting the task-bias footnote; but calibration against the historically broken test shows JEV cannot detect mechanism-level test bugs (broken 0.78-0.81 vs fixed 0.74-0.78, no discrimination) — the grading oracle must remain real execution | `results/test-screening.md` · `results/jev-calibration.md` |
 
 ## Symmetry conventions (identical in both apps)

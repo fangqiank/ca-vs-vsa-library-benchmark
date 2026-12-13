@@ -54,7 +54,7 @@
   </div>
   <div class="card" style="margin-top:14px">
     <div id="table"></div>
-    <p class="caveat">ca/vsa 为 5 轮独立 agent 会话的均值（σ ≈ 均值 20-40%，聚合差异 vsa +3.8% 在噪声带内）；zero-ca/zero-vsa 仍为单轮测量（每格 1 会话，σ ≈ 51%），柱间排序仅方向性参考。数据源：results/20261213-143902 · 180455 · 201552（ca/vsa，50 会话全对）· 20261213-094021 · 100338 · 132853（zero 组，16 会话全对）。</p>
+    <p class="caveat">ca/vsa 为 5 轮独立 agent 会话的均值（σ ≈ 均值 20-40%，聚合差异 vsa +4.1% 在噪声带内）；zero-ca/zero-vsa 仍为单轮测量（每格 1 会话，σ ≈ 51%），柱间排序仅方向性参考。数据源：results/20261213-143902 · 180455 · 201552 · 203427（ca/vsa，50 会话全对）· 20261213-094021 · 100338 · 132853（zero 组，16 会话全对）。</p>
   </div>
 </div>
 <div class="tip" id="tip"></div>
@@ -69,7 +69,7 @@ const DATA = [
   { task: "T01 续借",     ca: 0.60, zeroca: 0.70, vsa: 0.46, zerovsa: 0.67 },
   { task: "T02 会员等级", ca: 1.61, zeroca: 1.86, vsa: 1.64, zerovsa: 1.72 },
   { task: "T03 缺陷修复", ca: 0.60, zeroca: 0.80, vsa: 0.63, zerovsa: 0.29 },
-  { task: "T04 跨切片报表", ca: 1.42, zeroca: 1.04, vsa: 1.49, zerovsa: 1.98 },
+  { task: "T04 跨切片报表", ca: 1.39, zeroca: 1.04, vsa: 1.49, zerovsa: 1.98 },
   { task: "T05 按书借期", ca: 1.88, zeroca: 1.62, vsa: 2.12, zerovsa: 1.92 },
 ];
 function cssVar(n) { return getComputedStyle(document.getElementById("viz")).getPropertyValue(n).trim(); }

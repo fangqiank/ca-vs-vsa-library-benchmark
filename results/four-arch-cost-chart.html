@@ -47,30 +47,30 @@
 <div class="viz-root" id="viz">
   <button class="theme-toggle" id="toggle">切换深/浅</button>
   <h1>四架构单轮 Agent 成本对比</h1>
-  <p class="sub">USD · Wolverine 时代 · 图书馆借阅域 · 每格 n=1 会话 · 16/16 全对</p>
+  <p class="sub">USD · Wolverine 时代 · 图书馆借阅域 · ca/vsa：5 轮均值（各 n=5）· zero-ca/zero-vsa：单轮（n=1）· 判定全对</p>
   <div class="card">
     <div class="legend" id="legend"></div>
     <svg id="chart" role="img" aria-label="ca, zero-ca, vsa, zero-vsa 在 T01–T05 的单轮成本分组柱状图"></svg>
   </div>
   <div class="card" style="margin-top:14px">
     <div id="table"></div>
-    <p class="caveat">单轮测量（每格 1 个 agent 会话），会话级成本标准差 ≈ 均值 51%——柱间排序在噪声带内，仅方向性参考。数据源：results/20261213-094021 · 100338 · 132853（全部 16 会话 CORRECT）。</p>
+    <p class="caveat">ca/vsa 为 5 轮独立 agent 会话的均值（σ ≈ 均值 20-40%，聚合差异 vsa +3.8% 在噪声带内）；zero-ca/zero-vsa 仍为单轮测量（每格 1 会话，σ ≈ 51%），柱间排序仅方向性参考。数据源：results/20261213-143902 · 180455 · 201552（ca/vsa，50 会话全对）· 20261213-094021 · 100338 · 132853（zero 组，16 会话全对）。</p>
   </div>
 </div>
 <div class="tip" id="tip"></div>
 <script>
 const SERIES = [
-  { id: "ca",       label: "ca (Wolverine 分层)", css: "--s-ca" },
-  { id: "zeroca",   label: "zero-ca (零库分层)",  css: "--s-zeroca" },
-  { id: "vsa",      label: "vsa (Wolverine 切片)", css: "--s-vsa" },
-  { id: "zerovsa",  label: "zero-vsa (零库切片)",  css: "--s-zerovsa" },
+  { id: "ca",       label: "ca (Wolverine 分层 · 5轮均值)", css: "--s-ca" },
+  { id: "zeroca",   label: "zero-ca (零库分层 · 单轮)",      css: "--s-zeroca" },
+  { id: "vsa",      label: "vsa (Wolverine 切片 · 5轮均值)", css: "--s-vsa" },
+  { id: "zerovsa",  label: "zero-vsa (零库切片 · 单轮)",     css: "--s-zerovsa" },
 ];
 const DATA = [
-  { task: "T01 续借",     ca: 0.72, zeroca: 0.70, vsa: 0.64, zerovsa: 0.67 },
-  { task: "T02 会员等级", ca: 1.54, zeroca: 1.86, vsa: 1.73, zerovsa: 1.72 },
-  { task: "T03 缺陷修复", ca: 0.57, zeroca: 0.80, vsa: 0.57, zerovsa: 0.29 },
-  { task: "T04 跨切片报表", ca: 1.31, zeroca: 1.04, vsa: 1.86, zerovsa: 1.98 },
-  { task: "T05 按书借期", ca: 1.16, zeroca: 1.62, vsa: 1.81, zerovsa: 1.92 },
+  { task: "T01 续借",     ca: 0.60, zeroca: 0.70, vsa: 0.46, zerovsa: 0.67 },
+  { task: "T02 会员等级", ca: 1.61, zeroca: 1.86, vsa: 1.64, zerovsa: 1.72 },
+  { task: "T03 缺陷修复", ca: 0.60, zeroca: 0.80, vsa: 0.63, zerovsa: 0.29 },
+  { task: "T04 跨切片报表", ca: 1.42, zeroca: 1.04, vsa: 1.49, zerovsa: 1.98 },
+  { task: "T05 按书借期", ca: 1.88, zeroca: 1.62, vsa: 2.12, zerovsa: 1.92 },
 ];
 function cssVar(n) { return getComputedStyle(document.getElementById("viz")).getPropertyValue(n).trim(); }
 

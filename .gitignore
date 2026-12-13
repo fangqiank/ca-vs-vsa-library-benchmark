@@ -497,3 +497,4 @@ harness/results/
 !results/**/comparison.md
 !results/test-screening.md
 !results/jev-calibration.md
+/ca-vs-vsa-agent-benchmark-main/

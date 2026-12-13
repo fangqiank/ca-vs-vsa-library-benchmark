@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "diagram_type": "timeline",
+  "meta": {
+    "title": "CA vs VSA 基准：两天全记录",
+    "subtitle": "从图书馆域重写到 Wolverine 迁移：每一次跑分、每一次评分器修复、每一次根因分析。",
+    "output": ".archify/timeline-benchmark-history-20261213-090457/benchmark-history.html",
+    "evidence": "observed",
+    "timezone": "Asia/Shanghai",
+    "locale": "zh-CN",
+    "quality_profile": "showcase"
+  },
+  "lanes": [
+    { "id": "runs", "label": "基准跑分" },
+    { "id": "oracle", "label": "评分器修复" },
+    { "id": "experiment", "label": "实验与迁移" },
+    { "id": "publish", "label": "发布与工具" }
+  ],
+  "events": [
+    { "id": "domain-swap", "at": "2026-12-12T09:26:00+08:00", "title": "重写为图书馆借阅域", "detail": "Book/Member/Loan 替换 RoomBooking，含 seeded 边界缺陷供 T03 修复。", "lane": "experiment", "kind": "change" },
+    { "id": "run1", "at": "2026-12-12T09:27:00+08:00", "title": "首轮全量跑（10 会话）", "detail": "聚合 VSA -14%，但隐藏测试 3 个假阴性把 6 个正确实现误判为失败。", "lane": "runs", "kind": "alert" },
+    { "id": "fix-t02", "at": "2026-12-12T10:05:00+08:00", "title": "修复 T02 假阴性", "detail": "JsonElement 永不等于 C# 原语——两 agent 实现其实全对。", "lane": "oracle", "kind": "action" },
+    { "id": "fix-t0305", "at": "2026-12-12T10:24:00+08:00", "title": "修复 T03/T05 假阴性", "detail": "一个测试违反两条规格规则；反序列化目标与响应形状不匹配。", "lane": "oracle", "kind": "action" },
+    { "id": "run-clean", "at": "2026-12-12T13:12:00+08:00", "title": "干净全量重跑（131234）", "detail": "10/10 有效会话全对，聚合 VSA -14%——与作者 -10% 方向一致。", "lane": "runs", "kind": "recovery" },
+    { "id": "lean-run", "at": "2026-12-12T14:54:00+08:00", "title": "lean-CA 对照实验", "detail": "只删 IApplicationDbContext：比原版 CA 便宜 22%、反超 VSA 10%——归因被推翻。", "lane": "experiment", "kind": "change" },
+    { "id": "lean-crash", "at": "2026-12-12T16:30:00+08:00", "title": "lean 评分崩溃根因", "detail": "两次 sed 冲突留下自引用 DI 注册 → StackOverflow 硬杀测试宿主；修复后基线 50/50。", "lane": "oracle", "kind": "alert" },
+    { "id": "run-5round", "at": "2026-12-12T17:51:00+08:00", "title": "MediatR 5 轮全量（50 会话）", "detail": "5 轮 × 5 任务 × 2 架构；3 个 T05 会话被 GLM 路由配额 429 作废。", "lane": "runs", "kind": "change" },
+    { "id": "github", "at": "2026-12-12T20:17:00+08:00", "title": "发布到 GitHub", "detail": "README + 架构图 + 双语化；仓库先 private 后转 public。", "lane": "publish", "kind": "action" },
+    { "id": "final5", "at": "2026-12-13T04:26:00+08:00", "title": "5 轮最终结论", "detail": "成本 -11.9% vs 作者 -10%、token -8.3% vs -7%——方向 5/5 一致；但归因属于实现仪式而非范式。", "lane": "runs", "kind": "recovery" },
+    { "id": "jev", "at": "2026-12-13T06:16:00+08:00", "title": "JEV 筛查", "detail": "任务形状标注 5/5 命中人工分析；校准验证证明 System One 抓不到机制级测试缺陷。", "lane": "publish", "kind": "action" },
+    { "id": "wolverine", "at": "2026-12-13T06:56:00+08:00", "title": "MediatR → Wolverine 7 迁移", "detail": "两应用对称改造，零警告，基线 50/50 全绿；文档全部同步。", "lane": "experiment", "kind": "change" },
+    { "id": "run-wolv", "at": "2026-12-13T07:25:00+08:00", "title": "Wolverine 首轮全量", "detail": "3 会话被路由故障作废；Pages 上线交互式流水线图。", "lane": "runs", "kind": "change" },
+    { "id": "t03-root", "at": "2026-12-13T08:39:00+08:00", "title": "T03 失败根因：5 小时配额 429", "detail": "transcript 末尾 429、patch 为空——不是半途而废；重跑 5/5 全对。", "lane": "oracle", "kind": "action" },
+    { "id": "t0405-rerun", "at": "2026-12-13T09:00:00+08:00", "title": "Wolverine 完整数据集", "detail": "T04/T05 补跑全对：12/12 有效会话全对，聚合 VSA -3.4%（单轮，噪声带内）。", "lane": "runs", "kind": "recovery" }
+  ]
+}

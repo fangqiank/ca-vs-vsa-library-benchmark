@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>四架构单轮 Agent 成本对比</title>
+<style>
+  :root { color-scheme: light; }
+  .viz-root {
+    --surface-1: #ffffff; --page: #f9f9f9;
+    --text-primary: #191919; --text-secondary: #666666;
+    --grid: #e7e7e7; --baseline: #c2c2c2; --ring: rgba(11,11,11,0.10);
+    --s-ca: #257de0; --s-zeroca: #f47230; --s-vsa: #00b894; --s-zerovsa: #f2a600;
+    max-width: 880px; margin: 0 auto; padding: 24px;
+    background: var(--page); color: var(--text-primary);
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:where(:not([data-theme="light"])) .viz-root {
+      --surface-1: #191919; --page: #0b0b0b;
+      --text-primary: #efefef; --text-secondary: #9c9c9c;
+      --grid: #303030; --baseline: #474747; --ring: rgba(255,255,255,0.10);
+      --s-ca: #338ced; --s-zeroca: #e76624; --s-vsa: #00a888; --s-zerovsa: #d28e05;
+    }
+  }
+  h1 { font-size: 18px; margin: 0 0 4px; }
+  .sub { color: var(--text-secondary); font-size: 12.5px; margin: 0 0 16px; }
+  .card { background: var(--surface-1); border: 1px solid var(--ring); border-radius: 10px; padding: 18px; }
+  .legend { display: flex; flex-wrap: wrap; gap: 14px; margin: 0 0 10px; font-size: 12.5px; color: var(--text-primary); }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .legend i { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+  svg { width: 100%; height: auto; display: block; }
+  .tip { position: fixed; pointer-events: none; background: var(--surface-1); border: 1px solid var(--ring);
+         border-radius: 8px; padding: 8px 10px; font-size: 12px; box-shadow: 0 2px 10px rgba(0,0,0,.18);
+         display: none; z-index: 5; color: var(--text-primary); }
+  table { border-collapse: collapse; width: 100%; margin-top: 14px; font-size: 12.5px; }
+  th, td { border-bottom: 1px solid var(--grid); padding: 6px 8px; text-align: right;
+           font-variant-numeric: tabular-nums; }
+  th:first-child, td:first-child { text-align: left; }
+  th { color: var(--text-secondary); font-weight: 600; }
+  .caveat { color: var(--text-secondary); font-size: 12px; margin-top: 12px; line-height: 1.5; }
+  .theme-toggle { float: right; font-size: 12px; border: 1px solid var(--ring); background: none;
+                  color: var(--text-secondary); border-radius: 6px; padding: 4px 10px; cursor: pointer; }
+</style>
+</head>
+<body>
+<div class="viz-root" id="viz">
+  <button class="theme-toggle" id="toggle">切换深/浅</button>
+  <h1>四架构单轮 Agent 成本对比</h1>
+  <p class="sub">USD · Wolverine 时代 · 图书馆借阅域 · 每格 n=1 会话 · 16/16 全对</p>
+  <div class="card">
+    <div class="legend" id="legend"></div>
+    <svg id="chart" role="img" aria-label="ca, zero-ca, vsa, zero-vsa 在 T01–T05 的单轮成本分组柱状图"></svg>
+  </div>
+  <div class="card" style="margin-top:14px">
+    <div id="table"></div>
+    <p class="caveat">单轮测量（每格 1 个 agent 会话），会话级成本标准差 ≈ 均值 51%——柱间排序在噪声带内，仅方向性参考。数据源：results/20261213-094021 · 100338 · 132853（全部 16 会话 CORRECT）。</p>
+  </div>
+</div>
+<div class="tip" id="tip"></div>
+<script>
+const SERIES = [
+  { id: "ca",       label: "ca (Wolverine 分层)", css: "--s-ca" },
+  { id: "zeroca",   label: "zero-ca (零库分层)",  css: "--s-zeroca" },
+  { id: "vsa",      label: "vsa (Wolverine 切片)", css: "--s-vsa" },
+  { id: "zerovsa",  label: "zero-vsa (零库切片)",  css: "--s-zerovsa" },
+];
+const DATA = [
+  { task: "T01 续借",     ca: 0.72, zeroca: 0.70, vsa: 0.64, zerovsa: 0.67 },
+  { task: "T02 会员等级", ca: 1.54, zeroca: 1.86, vsa: 1.73, zerovsa: 1.72 },
+  { task: "T03 缺陷修复", ca: 0.57, zeroca: 0.80, vsa: 0.57, zerovsa: 0.29 },
+  { task: "T04 跨切片报表", ca: 1.31, zeroca: 1.04, vsa: 1.86, zerovsa: 1.98 },
+  { task: "T05 按书借期", ca: 1.16, zeroca: 1.62, vsa: 1.81, zerovsa: 1.92 },
+];
+function cssVar(n) { return getComputedStyle(document.getElementById("viz")).getPropertyValue(n).trim(); }
+
+// legend
+const lg = document.getElementById("legend");
+for (const s of SERIES) {
+  const el = document.createElement("span");
+  el.innerHTML = `<i style="background:var(${s.css})"></i>${s.label}`;
+  lg.appendChild(el);
+}
+
+// chart geometry
+const W = 820, H = 340, M = { top: 16, right: 10, bottom: 30, left: 40 };
+const plotW = W - M.left - M.right, plotH = H - M.top - M.bottom;
+const yMax = 2.2;
+const groupW = plotW / DATA.length;
+const barW = 18, barGap = 2, innerPad = 14;
+const svg = document.getElementById("chart");
+svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+const y = v => M.top + plotH * (1 - v / yMax);
+
+let grid = "";
+for (const gv of [0, 0.5, 1, 1.5, 2]) {
+  grid += `<line x1="${M.left}" y1="${y(gv)}" x2="${W - M.right}" y2="${y(gv)}" stroke="var(--grid)" stroke-width="1"/>`
+        + `<text x="${M.left - 6}" y="${y(gv) + 4}" text-anchor="end" font-size="11" fill="var(--text-secondary)" font-variant-numeric="tabular-nums">${gv.toFixed(1)}</text>`;
+}
+let bars = "", labels = "", groupLabels = "";
+const tip = document.getElementById("tip");
+DATA.forEach((d, gi) => {
+  const gx = M.left + gi * groupW;
+  const seriesValues = { ca: d.ca, zeroca: d.zeroca, vsa: d.vsa, zerovsa: d.zerovsa };
+  SERIES.forEach((s, si) => {
+    const v = seriesValues[s.id];
+    const bx = gx + innerPad + si * (barW + barGap);
+    const by = y(v), bh = y(0) - by;
+    bars += `<g class="bar-hit" data-task="${d.task}" data-arch="${s.label}" data-v="${v.toFixed(2)}">`
+          + `<rect x="${bx}" y="${by}" width="${barW}" height="${bh}" rx="4" fill="var(${s.css})"/>`
+          + `<rect x="${bx}" y="${y(0) + 1}" width="${barW}" height="40" fill="transparent"/></g>`;
+    labels += `<text x="${bx + barW / 2}" y="${by - 4}" text-anchor="middle" font-size="10.5" fill="var(--text-primary)" font-variant-numeric="tabular-nums">${v.toFixed(2)}</text>`;
+  });
+  groupLabels += `<text x="${gx + groupW / 2}" y="${H - 10}" text-anchor="middle" font-size="12" fill="var(--text-secondary)">${d.task}</text>`;
+});
+svg.innerHTML = grid
+  + `<line x1="${M.left}" y1="${y(0)}" x2="${W - M.right}" y2="${y(0)}" stroke="var(--baseline)" stroke-width="1.5"/>`
+  + bars + labels + groupLabels;
+
+// tooltip (per-mark hover, larger hit rect)
+const vizRoot = document.getElementById("viz");
+svg.addEventListener("mousemove", e => {
+  const hit = e.target.closest(".bar-hit");
+  if (!hit) { tip.style.display = "none"; return; }
+  tip.innerHTML = `<b>${hit.dataset.task}</b><br>${hit.dataset.arch}<br><b>$${hit.dataset.v}</b>`;
+  tip.style.display = "block";
+  tip.style.left = (e.clientX + 14) + "px";
+  tip.style.top = (e.clientY + 12) + "px";
+});
+svg.addEventListener("mouseleave", () => tip.style.display = "none");
+
+// table view (relief rule + accessibility)
+const tb = document.getElementById("table");
+let rows = DATA.map(d =>
+  `<tr><td>${d.task}</td><td>${d.ca.toFixed(2)}</td><td>${d.zeroca.toFixed(2)}</td><td>${d.vsa.toFixed(2)}</td><td>${d.zerovsa.toFixed(2)}</td></tr>`).join("");
+tb.innerHTML = `<table><thead><tr><th>任务</th><th>ca</th><th>zero-ca</th><th>vsa</th><th>zero-vsa</th></tr></thead><tbody>${rows}</tbody></table>`;
+
+// theme toggle
+document.getElementById("toggle").addEventListener("click", () => {
+  const r = vizRoot;
+  const dark = getComputedStyle(r).colorScheme === "dark";
+  r.dataset.theme = dark ? "light" : "dark";
+  location.reload();
+});
+</script>
+</body>
+</html>
